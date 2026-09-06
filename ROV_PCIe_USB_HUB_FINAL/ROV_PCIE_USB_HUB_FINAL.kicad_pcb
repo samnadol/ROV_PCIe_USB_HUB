@@ -45023,14 +45023,6 @@
 		(uuid "2f0ab1ad-489f-4a64-9479-f233f0df96e6")
 	)
 	(segment
-		(start 57.8 58.4)
-		(end 61 58.4)
-		(width 0.3)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "2f5c7868-e239-4f82-9949-c9c593ab06f0")
-	)
-	(segment
 		(start 96.1153 83.3507)
 		(end 96.8895 83.3507)
 		(width 0.208)
@@ -45479,6 +45471,14 @@
 		(uuid "53b87dd3-c82b-4287-88c8-31ff4d1830d1")
 	)
 	(segment
+		(start 57.8 58.4)
+		(end 61.1 58.4)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "546d6aee-c44f-4ba4-809e-654ea2271383")
+	)
+	(segment
 		(start 74.1937 95.4947)
 		(end 73.4947 95.4947)
 		(width 0.15)
@@ -45501,6 +45501,14 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "59bfe429-b5cc-49e5-b35d-c2ea65ab23ec")
+	)
+	(segment
+		(start 61.8625 57.9375)
+		(end 61.8625 56.975)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "5a943247-5751-45fe-8c66-fad1d9061cb3")
 	)
 	(segment
 		(start 76.1363 90.8211)
@@ -45656,7 +45664,7 @@
 	)
 	(segment
 		(start 58 64.2)
-		(end 61.6 64.2)
+		(end 61.3 64.2)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "GND")
@@ -45743,12 +45751,12 @@
 		(uuid "7afcdf78-f150-4e2e-b9d2-5a1d180eefe3")
 	)
 	(segment
-		(start 61 58.4)
-		(end 61.8625 57.5375)
+		(start 61.95 63.85)
+		(end 62.0625 63.7375)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "GND")
-		(uuid "7d34dee5-9ee4-444d-8a9f-2f3bc253247b")
+		(uuid "7ce2d314-0386-4aba-b06b-7fd4db882bf8")
 	)
 	(segment
 		(start 101.0551 78.944282)
@@ -45816,7 +45824,7 @@
 	)
 	(segment
 		(start 61.6 64.2)
-		(end 62.0625 63.7375)
+		(end 61.95 63.85)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "GND")
@@ -45901,6 +45909,22 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "8bbb1aaa-015e-42ca-b979-beb8bf875d47")
+	)
+	(segment
+		(start 61.3 64.2)
+		(end 61.6 64.2)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "8d5d85ae-7b6d-4662-964b-5a246e26c29a")
+	)
+	(segment
+		(start 61.4 58.4)
+		(end 61.75 58.05)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "8e2817df-5baf-4ec1-8e4d-41b9fcea7352")
 	)
 	(segment
 		(start 108.6663 84.7662)
@@ -46399,6 +46423,14 @@
 		(uuid "c6dfe845-9957-434d-91be-0c7fe7fc1a00")
 	)
 	(segment
+		(start 61.75 58.05)
+		(end 61.8625 57.9375)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "c910c025-520b-48cc-8da3-4ac1ac2bf5cd")
+	)
+	(segment
 		(start 85.8488 80.7388)
 		(end 85.8488 81.2512)
 		(width 0.5)
@@ -46509,6 +46541,14 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "d657c82c-6d7e-43c7-9af2-3d7c4d497a6f")
+	)
+	(segment
+		(start 61.1 58.4)
+		(end 61.4 58.4)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "d7bf0d71-8382-478d-b069-96f9ab35e31c")
 	)
 	(segment
 		(start 58.9316 94.2549)
@@ -46653,14 +46693,6 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "e97e9164-1f08-4328-93ae-b0eb071196c5")
-	)
-	(segment
-		(start 61.8625 57.5375)
-		(end 61.8625 56.975)
-		(width 0.3)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "ec193c13-fa43-4608-abc6-ad3a300bc831")
 	)
 	(segment
 		(start 105.313 69.5577)
@@ -46821,6 +46853,14 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "fcca270f-3d5d-45a2-b8a3-e04fe427bed9")
+	)
+	(via
+		(at 61.1 58.4)
+		(size 0.7)
+		(drill 0.4)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "00854d65-aaea-4301-88b5-2f8a9ec3a526")
 	)
 	(via
 		(at 87 60.6)
@@ -47617,6 +47657,14 @@
 		(uuid "70ffc18d-438a-4259-a50c-141390f2f2c9")
 	)
 	(via
+		(at 61.75 58.05)
+		(size 0.7)
+		(drill 0.4)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "72ff696b-7b13-4876-8aa1-b6c9466375eb")
+	)
+	(via
 		(at 70 75.4)
 		(size 0.45)
 		(drill 0.3)
@@ -48007,6 +48055,14 @@
 		(uuid "b303f82c-74d4-4b6f-91f6-00a4f805d74a")
 	)
 	(via
+		(at 61.95 63.85)
+		(size 0.7)
+		(drill 0.4)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "b38f2827-52bf-4249-a858-573598f1790b")
+	)
+	(via
 		(at 90.8018 73.0198)
 		(size 0.45)
 		(drill 0.3)
@@ -48073,6 +48129,14 @@
 		(layers "F.Cu" "B.Cu")
 		(net "GND")
 		(uuid "c1fe4c5e-627c-4ce9-ac34-3be30604b8c1")
+	)
+	(via
+		(at 61.3 64.2)
+		(size 0.7)
+		(drill 0.4)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "c22d0343-abb7-4563-89a2-97f2e631f23c")
 	)
 	(via
 		(at 60.9732 97.9372)
