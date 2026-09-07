@@ -2406,7 +2406,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0e234e9b-57e2-4f8e-9a1e-391226756185")
-		(property "Reference" "#PWR088"
+		(property "Reference" "#PWR093"
 			(at 104.14 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -2466,7 +2466,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR088")
+					(reference "#PWR093")
 					(unit 1)
 				)
 			)
@@ -2483,7 +2483,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "199835a5-b181-43fe-97bf-b7f4f17f411f")
-		(property "Reference" "R40"
+		(property "Reference" "R45"
 			(at 106.68 102.8699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2580,7 +2580,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "R40")
+					(reference "R45")
 					(unit 1)
 				)
 			)
@@ -2597,7 +2597,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "361e4337-3142-427f-8c3c-2c2728829529")
-		(property "Reference" "#PWR083"
+		(property "Reference" "#PWR088"
 			(at 80.01 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -2657,7 +2657,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR083")
+					(reference "#PWR088")
 					(unit 1)
 				)
 			)
@@ -2789,7 +2789,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "416c5a90-ca96-42ab-aec5-884a774b9a82")
-		(property "Reference" "#PWR089"
+		(property "Reference" "#PWR094"
 			(at 148.59 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -2849,7 +2849,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR089")
+					(reference "#PWR094")
 					(unit 1)
 				)
 			)
@@ -2866,7 +2866,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "443df271-83ed-4658-81ac-93af4e6dd7d5")
-		(property "Reference" "#PWR087"
+		(property "Reference" "#PWR092"
 			(at 104.14 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -2926,7 +2926,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR087")
+					(reference "#PWR092")
 					(unit 1)
 				)
 			)
@@ -3523,7 +3523,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "88fdbe35-5e3b-418a-9d33-5e32121144c5")
-		(property "Reference" "#PWR084"
+		(property "Reference" "#PWR089"
 			(at 80.01 111.76 0)
 			(hide yes)
 			(show_name no)
@@ -3583,7 +3583,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR084")
+					(reference "#PWR089")
 					(unit 1)
 				)
 			)
@@ -3830,7 +3830,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "96a093ee-6543-4633-a198-6d55a90e53bb")
-		(property "Reference" "R39"
+		(property "Reference" "R44"
 			(at 106.68 48.2599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3927,7 +3927,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "R39")
+					(reference "R44")
 					(unit 1)
 				)
 			)
@@ -3945,7 +3945,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "976364e0-9faa-452f-9f10-347682f6771b")
-		(property "Reference" "R42"
+		(property "Reference" "R47"
 			(at 127 69.8499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4042,7 +4042,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "R42")
+					(reference "R47")
 					(unit 1)
 				)
 			)
@@ -4060,7 +4060,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9f270eea-b658-43c7-8726-0e94473b1e15")
-		(property "Reference" "#PWR086"
+		(property "Reference" "#PWR091"
 			(at 92.71 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -4120,7 +4120,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR086")
+					(reference "#PWR091")
 					(unit 1)
 				)
 			)
@@ -4494,7 +4494,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c2519581-85cc-4304-a254-1e32962da3a9")
-		(property "Reference" "R43"
+		(property "Reference" "R48"
 			(at 127 114.2999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4591,7 +4591,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "R43")
+					(reference "R48")
 					(unit 1)
 				)
 			)
@@ -4609,7 +4609,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c6c434f8-be0e-4503-8d33-4a0b3404eece")
-		(property "Reference" "R41"
+		(property "Reference" "R46"
 			(at 127 62.2299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4706,7 +4706,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "R41")
+					(reference "R46")
 					(unit 1)
 				)
 			)
@@ -4724,7 +4724,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "e2386235-670e-4555-a584-1a64046fe3a3")
-		(property "Reference" "R44"
+		(property "Reference" "R49"
 			(at 127 121.9199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4821,7 +4821,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "R44")
+					(reference "R49")
 					(unit 1)
 				)
 			)
@@ -4838,7 +4838,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f3bb718d-fc21-400a-ab4a-f40ba6ae4f8a")
-		(property "Reference" "#PWR090"
+		(property "Reference" "#PWR095"
 			(at 148.59 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -4898,7 +4898,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR090")
+					(reference "#PWR095")
 					(unit 1)
 				)
 			)
@@ -5074,7 +5074,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f74128b2-7b6a-4f96-aedb-f5c1442aac00")
-		(property "Reference" "#PWR085"
+		(property "Reference" "#PWR090"
 			(at 92.71 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -5134,7 +5134,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR085")
+					(reference "#PWR090")
 					(unit 1)
 				)
 			)

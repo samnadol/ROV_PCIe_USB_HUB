@@ -1541,6 +1541,209 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:LED_Small"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at -1.27 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "LED_Small"
+				(at -4.445 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode, small symbol"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode light-emitting-diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_Small_0_1"
+				(polyline
+					(pts
+						(xy -0.762 -1.016) (xy -0.762 1.016)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0.762) (xy -0.508 1.27) (xy -0.254 1.27) (xy -0.508 1.27) (xy -0.508 1.016)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.508 1.27) (xy 0 1.778) (xy 0.254 1.778) (xy 0 1.778) (xy 0 1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.016) (xy -0.762 0) (xy 0.762 1.016) (xy 0.762 -1.016)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 0) (xy -0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_Small_1_1"
+				(pin passive line
+					(at -2.54 0 0)
+					(length 1.778)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 0 180)
+					(length 1.778)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:R_Small_US"
 			(pin_numbers
 				(hide yes)
@@ -3611,13 +3814,19 @@
 	)
 	(text "Receptacle: 1053131102\nPlug:       1053071202\nPins:       1053002100"
 		(exclude_from_sim no)
-		(at 139.954 134.366 0)
+		(at 169.418 124.968 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
 		(uuid "ea9d336a-a9cf-46d7-b669-114a834d484c")
+	)
+	(junction
+		(at 111.76 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0405d12e-1426-4e37-83cb-ad8016b02114")
 	)
 	(junction
 		(at 257.81 129.54)
@@ -3636,6 +3845,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "26fa3e72-b873-40bc-8fdf-652cd2c84730")
+	)
+	(junction
+		(at 132.08 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3761bf32-8d76-4983-b436-11071a953954")
 	)
 	(junction
 		(at 44.45 58.42)
@@ -3666,6 +3881,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "84e39e76-0ca4-4c4a-a418-c620363780c6")
+	)
+	(junction
+		(at 121.92 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "91056934-5cd0-4c0a-bdd2-99b587c25d16")
 	)
 	(junction
 		(at 201.93 133.35)
@@ -3738,6 +3959,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "eb72152e-b50a-4968-86c4-e65d0ed1b7ea")
+	)
+	(junction
+		(at 101.6 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "eb856918-624c-48c6-a006-4ffa3aa427f5")
 	)
 	(no_connect
 		(at 34.29 24.13)
@@ -3863,6 +4090,16 @@
 	)
 	(wire
 		(pts
+			(xy 121.92 116.84) (xy 121.92 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "153ca80a-14be-41c2-982c-d135535bf9f5")
+	)
+	(wire
+		(pts
 			(xy 153.67 48.26) (xy 166.37 48.26)
 		)
 		(stroke
@@ -3870,6 +4107,16 @@
 			(type default)
 		)
 		(uuid "198022de-d027-404f-b107-938cfa800a92")
+	)
+	(wire
+		(pts
+			(xy 132.08 97.79) (xy 132.08 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1d39213e-ba25-4fe7-9189-0e56cf1fd58a")
 	)
 	(wire
 		(pts
@@ -3900,6 +4147,16 @@
 			(type default)
 		)
 		(uuid "22b8d74a-c590-4c6c-a01b-c5eece63b0e1")
+	)
+	(wire
+		(pts
+			(xy 111.76 116.84) (xy 111.76 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "25c54531-5028-42ff-a2cb-220b2217f159")
 	)
 	(wire
 		(pts
@@ -4093,6 +4350,16 @@
 	)
 	(wire
 		(pts
+			(xy 101.6 116.84) (xy 111.76 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a3827eb-4e42-4ae9-963c-75f731e93ff7")
+	)
+	(wire
+		(pts
 			(xy 73.66 71.12) (xy 73.66 78.74)
 		)
 		(stroke
@@ -4140,6 +4407,36 @@
 			(type default)
 		)
 		(uuid "6936d187-82fd-4dc3-a4b8-3d60343e5eba")
+	)
+	(wire
+		(pts
+			(xy 132.08 116.84) (xy 132.08 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6a95cf4a-381f-4591-a9e1-ccc9ed0f2c34")
+	)
+	(wire
+		(pts
+			(xy 132.08 107.95) (xy 132.08 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6dec6690-9f10-4013-8c58-01eb582ff775")
+	)
+	(wire
+		(pts
+			(xy 111.76 97.79) (xy 111.76 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f52bd7b-9f44-4f0f-ba5d-c93a3ecc0214")
 	)
 	(wire
 		(pts
@@ -4223,6 +4520,16 @@
 	)
 	(wire
 		(pts
+			(xy 111.76 107.95) (xy 111.76 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "839f309a-f13b-47d4-a12f-023e4095421b")
+	)
+	(wire
+		(pts
 			(xy 44.45 50.8) (xy 44.45 58.42)
 		)
 		(stroke
@@ -4253,6 +4560,26 @@
 	)
 	(wire
 		(pts
+			(xy 142.24 97.79) (xy 142.24 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "931b2ccb-3ab1-4811-846d-c0eba825764b")
+	)
+	(wire
+		(pts
+			(xy 101.6 115.57) (xy 101.6 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "95a13f99-6ab9-41c7-ab1f-b75a2542b8b5")
+	)
+	(wire
+		(pts
 			(xy 38.1 50.8) (xy 44.45 50.8)
 		)
 		(stroke
@@ -4273,6 +4600,16 @@
 	)
 	(wire
 		(pts
+			(xy 101.6 116.84) (xy 101.6 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a212d5f7-7d9a-4498-972b-b51e49d34fea")
+	)
+	(wire
+		(pts
 			(xy 38.1 76.2) (xy 69.85 76.2)
 		)
 		(stroke
@@ -4280,6 +4617,16 @@
 			(type default)
 		)
 		(uuid "a26a055a-229e-4598-a629-e2fdb1e9bc19")
+	)
+	(wire
+		(pts
+			(xy 121.92 97.79) (xy 121.92 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a2bcb14e-692d-48f6-a3a3-2073bff2694d")
 	)
 	(wire
 		(pts
@@ -4353,6 +4700,16 @@
 	)
 	(wire
 		(pts
+			(xy 142.24 116.84) (xy 142.24 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad032a36-2298-4ba8-91c0-a5e425aae0ca")
+	)
+	(wire
+		(pts
 			(xy 257.81 140.97) (xy 257.81 143.51)
 		)
 		(stroke
@@ -4370,6 +4727,16 @@
 			(type default)
 		)
 		(uuid "b1329e72-d631-47d3-b815-96bf6ad0920f")
+	)
+	(wire
+		(pts
+			(xy 121.92 116.84) (xy 132.08 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b686b605-138e-440c-80fb-77fc1fa2b801")
 	)
 	(wire
 		(pts
@@ -4400,6 +4767,16 @@
 			(type default)
 		)
 		(uuid "b914aa9b-fd48-4450-858a-c23d0c58e562")
+	)
+	(wire
+		(pts
+			(xy 121.92 107.95) (xy 121.92 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ba4eabd7-1d4b-4177-a521-db576991f945")
 	)
 	(wire
 		(pts
@@ -4450,6 +4827,26 @@
 			(type default)
 		)
 		(uuid "c70a8560-732a-448f-82e6-6c8780942d08")
+	)
+	(wire
+		(pts
+			(xy 132.08 116.84) (xy 142.24 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ca94d56e-dba2-4672-b3bb-d786a0662f17")
+	)
+	(wire
+		(pts
+			(xy 101.6 107.95) (xy 101.6 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ce2ccb09-ba4f-429b-bca3-fd16bb76ecf3")
 	)
 	(wire
 		(pts
@@ -4543,6 +4940,16 @@
 	)
 	(wire
 		(pts
+			(xy 101.6 97.79) (xy 101.6 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e34c3611-923d-447d-ade7-a6861cb82636")
+	)
+	(wire
+		(pts
 			(xy 163.83 133.35) (xy 171.45 133.35)
 		)
 		(stroke
@@ -4590,6 +4997,26 @@
 			(type default)
 		)
 		(uuid "f7a48086-6175-4d7f-a881-90aba6e1a335")
+	)
+	(wire
+		(pts
+			(xy 111.76 116.84) (xy 121.92 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fb8da270-8304-40a6-90e9-071d0892bad6")
+	)
+	(wire
+		(pts
+			(xy 142.24 107.95) (xy 142.24 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fc4a05e1-91ca-4905-bcf2-b5da71340fac")
 	)
 	(wire
 		(pts
@@ -4805,6 +5232,30 @@
 			)
 		)
 	)
+	(global_label "3V3_PG"
+		(shape input)
+		(at 132.08 97.79 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "06d4e72d-6bcb-4644-872a-4c883a19875d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 132.08 87.7896 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
 	(global_label "PCIE_PWR_EN"
 		(shape input)
 		(at 81.28 76.2 0)
@@ -4949,6 +5400,30 @@
 			)
 		)
 	)
+	(global_label "1V05_PG"
+		(shape input)
+		(at 142.24 97.79 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b257ba27-4fe8-40cb-a4df-2282061b7135")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 142.24 86.5801 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
 	(global_label "PCIE_RST_B"
 		(shape input)
 		(at 81.28 83.82 0)
@@ -5070,6 +5545,99 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:LED_Small")
+		(at 111.76 105.41 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "007464f5-d87a-475a-9a4f-394ec5432693")
+		(property "Reference" "D2"
+			(at 112.014 103.124 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "LED_Small"
+			(at 114.3 106.6164 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 111.76 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode, small symbol"
+			(at 111.76 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 111.76 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "27f6b62f-a089-46ad-b468-0f21a2244912")
+		)
+		(pin "1"
+			(uuid "652f34d2-baad-416a-bcb9-d179c87e0dfa")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "D2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Mechanical:MountingHole_Pad")
 		(at 29.21 21.59 0)
 		(unit 1)
@@ -5159,7 +5727,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0a0b6ed5-6038-47bb-842e-96e1e269b550")
-		(property "Reference" "#PWR03"
+		(property "Reference" "#PWR010"
 			(at 257.81 130.81 0)
 			(hide yes)
 			(show_name no)
@@ -5219,7 +5787,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "#PWR03")
+					(reference "#PWR010")
 					(unit 1)
 				)
 			)
@@ -5236,7 +5804,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0a8db841-23e6-4af9-b3ed-fec0222337ac")
-		(property "Reference" "R3"
+		(property "Reference" "R2"
 			(at 76.2 67.3099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5333,7 +5901,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "R3")
+					(reference "R2")
 					(unit 1)
 				)
 			)
@@ -5351,7 +5919,7 @@
 		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "0c5f949a-3045-4b69-b75f-3a528c0c0626")
-		(property "Reference" "D3"
+		(property "Reference" "D7"
 			(at 204.47 138.4299 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5418,7 +5986,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "D3")
+					(reference "D7")
 					(unit 2)
 				)
 			)
@@ -5498,6 +6066,121 @@
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
 					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 111.76 113.03 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "24620730-bd30-4a5d-9f6a-9422984a1a86")
+		(property "Reference" "R5"
+			(at 113.538 112.268 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "270R"
+			(at 113.538 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 111.76 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 111.76 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S3.3" ""
+			(at 111.76 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S4.1" ""
+			(at 111.76 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Part Number" ""
+			(at 111.76 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2bcfd4ee-9c7e-4611-8463-019f3976f092")
+		)
+		(pin "2"
+			(uuid "59d895d1-b705-4439-bafa-4635a42e1dd0")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "R5")
 					(unit 1)
 				)
 			)
@@ -5773,6 +6456,121 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 101.6 113.03 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3425296d-c1bd-4d10-b090-1d9ea06d71f0")
+		(property "Reference" "R4"
+			(at 103.378 112.268 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "270R"
+			(at 103.378 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 101.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 101.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 101.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S3.3" ""
+			(at 101.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S4.1" ""
+			(at 101.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Part Number" ""
+			(at 101.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9852f30b-cf69-4062-8dd8-81431110de7f")
+		)
+		(pin "2"
+			(uuid "2dd130c1-9a6f-45c2-a350-c9266e147528")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector:Raspberry_Pi_4")
 		(at 60.96 146.05 0)
 		(unit 1)
@@ -5784,7 +6582,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "349bd30f-8a65-432a-b36d-f6fbabf46f57")
-		(property "Reference" "J12"
+		(property "Reference" "J2"
 			(at 60.96 115.57 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5963,7 +6761,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "J12")
+					(reference "J2")
 					(unit 1)
 				)
 			)
@@ -5981,7 +6779,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "37106727-9b19-4fd0-a044-ff27cad57586")
-		(property "Reference" "#PWR05"
+		(property "Reference" "#PWR08"
 			(at 194.31 160.02 0)
 			(hide yes)
 			(show_name no)
@@ -6041,7 +6839,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "#PWR05")
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)
@@ -6059,7 +6857,7 @@
 		(in_pos_files yes)
 		(dnp yes)
 		(uuid "3a18b559-b3c5-4aee-a1d7-4ee5666c0750")
-		(property "Reference" "D3"
+		(property "Reference" "D7"
 			(at 205.74 147.828 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6125,7 +6923,85 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "D3")
+					(reference "D7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 101.6 119.38 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3f9401c3-3296-4bc2-897c-c73a8993c7df")
+		(property "Reference" "#PWR05"
+			(at 101.6 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 105.41 120.65 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 101.6 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 101.6 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 101.6 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "93d5b3ff-40da-4a67-8af2-35f73227dec4")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "#PWR05")
 					(unit 1)
 				)
 			)
@@ -6142,7 +7018,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4056932f-91f1-46a9-b5aa-c7260554d80d")
-		(property "Reference" "R4"
+		(property "Reference" "R3"
 			(at 76.2 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6239,7 +7115,456 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "R4")
+					(reference "R3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED_Small")
+		(at 132.08 105.41 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4be2f0e2-2215-41dc-bf12-987372a54510")
+		(property "Reference" "D4"
+			(at 132.334 103.124 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "LED_Small"
+			(at 134.62 106.6164 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 132.08 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode, small symbol"
+			(at 132.08 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 132.08 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "bd7df771-15e7-4414-84c1-b0fd508a6cce")
+		)
+		(pin "1"
+			(uuid "4cb02dc6-92a0-45d4-b09c-537b2eb32f29")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED_Small")
+		(at 142.24 105.41 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4bfdfa6f-9a6a-4c0e-bc01-6eef8278f885")
+		(property "Reference" "D5"
+			(at 142.494 103.124 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "LED_Small"
+			(at 144.78 106.6164 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 142.24 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 142.24 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode, small symbol"
+			(at 142.24 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 142.24 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "6c722679-c827-4c83-a8d3-b913391a1f35")
+		)
+		(pin "1"
+			(uuid "4d347100-5e47-4756-861f-b3d3e3102cd2")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "D5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED_Small")
+		(at 121.92 105.41 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "51e07842-81bc-4111-9b05-f9b8a5410370")
+		(property "Reference" "D3"
+			(at 122.174 103.124 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "LED_Small"
+			(at 124.46 106.6164 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 121.92 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 121.92 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode, small symbol"
+			(at 121.92 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 121.92 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "0b74d60c-acdd-43bb-89ec-bf3ecbf54c8a")
+		)
+		(pin "1"
+			(uuid "3562e618-0cd1-4766-865e-f790dc09d840")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VBUS")
+		(at 101.6 97.79 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "571ec4ea-140c-4c91-a0fe-260eddd6de2b")
+		(property "Reference" "#PWR04"
+			(at 101.6 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBUS"
+			(at 101.6 93.472 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 101.6 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 101.6 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VBUS\""
+			(at 101.6 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1960e55a-9ac8-4216-aa49-cbb1872814f8")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "#PWR04")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED_Small")
+		(at 101.6 105.41 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5e09ad81-ff85-482c-9724-900eee61905b")
+		(property "Reference" "D1"
+			(at 101.854 103.124 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "LED_Small"
+			(at 104.14 106.6164 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 101.6 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 101.6 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Light emitting diode, small symbol"
+			(at 101.6 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 101.6 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "3093eea6-e38d-46e6-9c87-aab9c45e027f")
+		)
+		(pin "1"
+			(uuid "59b4a448-3969-479b-baf7-74f79d372896")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "D1")
 					(unit 1)
 				)
 			)
@@ -6405,6 +7730,121 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small_US")
+		(at 142.24 113.03 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6d5f65d1-ef46-4609-beeb-f64cfe73d54e")
+		(property "Reference" "R8"
+			(at 144.018 112.268 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100R"
+			(at 144.018 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 142.24 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 142.24 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 142.24 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S3.3" ""
+			(at 142.24 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S4.1" ""
+			(at 142.24 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Part Number" ""
+			(at 142.24 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0744e18c-a93a-42e1-af72-739d9c4951c6")
+		)
+		(pin "2"
+			(uuid "8a647feb-8e2b-43fd-9513-4e342fe56e0d")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "R8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
 		(at 194.31 148.59 0)
 		(unit 1)
 		(body_style 1)
@@ -6415,7 +7855,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "6ec349fc-ef2b-4146-832f-204c9422a227")
-		(property "Reference" "R5"
+		(property "Reference" "R9"
 			(at 196.85 147.3199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6490,7 +7930,83 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "R5")
+					(reference "R9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 111.76 97.79 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7822240b-a3ab-4a49-a9c2-a7d4660b8d0a")
+		(property "Reference" "#PWR06"
+			(at 111.76 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 111.3917 93.4656 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 111.76 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 111.76 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "95751939-fa91-4dde-867a-4aa34dd21298")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "#PWR06")
 					(unit 1)
 				)
 			)
@@ -6508,7 +8024,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "78866302-0138-406b-b55a-2e3a57ba5cc4")
-		(property "Reference" "#PWR04"
+		(property "Reference" "#PWR011"
 			(at 257.81 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -6568,7 +8084,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "#PWR04")
+					(reference "#PWR011")
 					(unit 1)
 				)
 			)
@@ -6586,7 +8102,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7c064b7f-84a5-4def-a96f-983feaa6121c")
-		(property "Reference" "R1"
+		(property "Reference" "R10"
 			(at 255.27 133.3499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6683,7 +8199,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "R1")
+					(reference "R10")
 					(unit 1)
 				)
 			)
@@ -6701,7 +8217,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7fe6ec8e-9e01-481b-a02d-c7de3e12825c")
-		(property "Reference" "D2"
+		(property "Reference" "D6"
 			(at 173.99 137.1599 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6776,7 +8292,122 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "D2")
+					(reference "D6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 132.08 113.03 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8b111db1-9b79-4854-92cc-a5e602a18259")
+		(property "Reference" "R7"
+			(at 133.858 112.268 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100R"
+			(at 134.112 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 132.08 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 132.08 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S3.3" ""
+			(at 132.08 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S4.1" ""
+			(at 132.08 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Part Number" ""
+			(at 132.08 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8126dd1d-ff90-46dc-942e-4001345bb5f5")
+		)
+		(pin "2"
+			(uuid "6169415e-1f30-483a-9310-13c7e9d7a985")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "R7")
 					(unit 1)
 				)
 			)
@@ -6794,7 +8425,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8f96e4c6-f66f-4d43-8b20-7b36b1845fe0")
-		(property "Reference" "D1"
+		(property "Reference" "D8"
 			(at 266.7 135.5726 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6861,7 +8492,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "D1")
+					(reference "D8")
 					(unit 1)
 				)
 			)
@@ -6982,7 +8613,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "95985496-c1d5-4fe4-a1f5-5c48330559d6")
-		(property "Reference" "R2"
+		(property "Reference" "R1"
 			(at 67.31 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7079,7 +8710,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "R2")
+					(reference "R1")
 					(unit 1)
 				)
 			)
@@ -7175,7 +8806,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9e52bec7-c9d2-4e33-9c6e-2f53b9ee36eb")
-		(property "Reference" "J2"
+		(property "Reference" "J3"
 			(at 158.242 130.302 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7271,7 +8902,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "J2")
+					(reference "J3")
 					(unit 1)
 				)
 			)
@@ -7534,6 +9165,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:+3.3V")
+		(at 121.92 97.79 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cddb4124-c372-45bf-b0dc-8abd2a8d6d2b")
+		(property "Reference" "#PWR07"
+			(at 121.92 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 121.92 93.472 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 121.92 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 121.92 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(at 121.92 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "698a311f-fbb3-494c-a11c-936df2c20413")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "#PWR07")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 60.96 175.26 0)
 		(mirror y)
@@ -7546,7 +9254,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "d294415c-db58-443b-9a3b-e44cb0cb0ed9")
-		(property "Reference" "#PWR091"
+		(property "Reference" "#PWR03"
 			(at 60.96 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -7606,7 +9314,122 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "#PWR091")
+					(reference "#PWR03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 121.92 113.03 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e7a8bbee-08da-4563-83c6-407e531180a8")
+		(property "Reference" "R6"
+			(at 123.698 112.268 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100R"
+			(at 123.698 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 121.92 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 121.92 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 121.92 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S3.3" ""
+			(at 121.92 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KLC_S4.1" ""
+			(at 121.92 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Part Number" ""
+			(at 121.92 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e25b335a-f664-4fef-bbfe-02626ffe9c6f")
+		)
+		(pin "2"
+			(uuid "9fe42f6e-fd63-43fa-9e43-9a8d4c116624")
+		)
+		(instances
+			(project "ROV_PCIE_USB_HUB_FINAL"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "R6")
 					(unit 1)
 				)
 			)
@@ -7624,7 +9447,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ed42c701-764a-4e76-bfb8-b8b1656e36da")
-		(property "Reference" "#PWR06"
+		(property "Reference" "#PWR09"
 			(at 214.63 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -7684,7 +9507,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "#PWR06")
+					(reference "#PWR09")
 					(unit 1)
 				)
 			)
@@ -7701,7 +9524,7 @@
 		(in_pos_files no)
 		(dnp yes)
 		(uuid "fe997fa3-4993-4053-806c-bc0e16747f2a")
-		(property "Reference" "J3"
+		(property "Reference" "J4"
 			(at 157.734 146.812 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7777,7 +9600,7 @@
 		(instances
 			(project "ROV_PCIE_USB_HUB_FINAL"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "J3")
+					(reference "J4")
 					(unit 1)
 				)
 			)
