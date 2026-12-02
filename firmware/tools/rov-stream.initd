@@ -1,0 +1,21 @@
+#!/sbin/openrc-run
+# OpenRC service for the ROV RTSP camera server (rov-stream.py).
+# Install:  cp rov-stream.initd /etc/init.d/rov-stream && chmod +x /etc/init.d/rov-stream
+#           rc-update add rov-stream default && lbu commit mmcblk0p1
+# Options go in /etc/conf.d/rov-stream, e.g.
+#           ROV_STREAM_ARGS="--size 1920x1080 --fps 30"
+name="rov-stream"
+description="ROV low-latency RTSP camera server"
+: ${ROV_STREAM_DIR:=/media/mmcblk0p1/rov-usb}
+command="/usr/bin/python3"
+command_args="-u ${ROV_STREAM_DIR}/rov-stream.py ${ROV_STREAM_ARGS}"
+supervisor="supervise-daemon"
+respawn_delay=2
+respawn_max=0
+output_log="/var/log/rov-stream.log"
+error_log="/var/log/rov-stream.log"
+
+depend() {
+	use net
+	after localmount modules
+}

@@ -6,3 +6,4 @@
 
 # SD-card image build output (firmware/tools/build-sdcard-image.sh)
 firmware/build/
+__pycache__/

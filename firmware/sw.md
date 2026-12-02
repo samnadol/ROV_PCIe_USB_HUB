@@ -2,8 +2,8 @@
 
 Everything on the Raspberry Pi 5 side once the hub's firmware is in its
 flash ([fw.md](fw.md)): the SD-card image, Alpine basics, DHCP networking,
-the data partition, cameras, a low-latency video stream, and PCIe link
-testing.
+the data partition, cameras, a low-latency video stream, health checks and
+monitoring, and PCIe link testing.
 
 All of it works **offline**: every package is on the card. Commands run as
 `root` on the Pi, with `K` set to the kit:
@@ -35,9 +35,10 @@ What's on the boot partition:
 | Alpine 3.24 for Pi (stock, untouched) | kernel, initramfs, modloop, boot repo in `apks/` |
 | `usercfg.txt` | `dtparam=pciex1` under `[pi5]`, which enables the PCIe FFC connector |
 | `rov-usb/` | Firmware + loader ([fw.md](fw.md#the-offline-kit-rov-usb)), plus: |
-| `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly + `gst-launch-1.0`) |
+| `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng` |
 | `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network |
-| `rov-usb/rov-stream.sh` | Low-latency camera → RTP/UDP streamer ([§6](#6-low-latency-camera-stream)) |
+| `rov-usb/rov-stream.py` (+ `.initd`) | Camera server: RTSP + web browser ([§6](#6-low-latency-camera-stream)) |
+| `rov-usb/rov-check.py` | Health check, live monitor and status page ([§7](#7-health-check-and-monitoring)) |
 | `rov-usb/setup-data.sh` | Creates/mounts the ext4 data partition ([§4](#4-data-partition)) |
 | `rov-usb/upd-status.sh` | Hub controller status ([fw.md](fw.md)) |
 
@@ -193,95 +194,174 @@ modprobe -r uvcvideo && modprobe uvcvideo && lbu commit mmcblk0p1
 
 ## 6. Low-latency camera stream
 
-Uses GStreamer from the card and sends **RTP over UDP** straight to the
-topside: no server, no buffering, and the camera's own H.264/MJPEG is passed
-through untouched when it has one.
+The Pi runs a **camera server**, and viewers connect to it whenever they
+like. Nothing on the Pi needs to know the topside's address.
 
-### On the Pi
+| Viewer | URL |
+|---|---|
+| Any web browser | `http://<pi>:1984/`: lists the cameras; click **stream** |
+| VLC, ffplay, GStreamer, QGroundControl | `rtsp://<pi>:8554/cam0`, `cam1`, … |
+| Health/status page | `http://<pi>:8080/` ([§7](#7-health-check-and-monitoring)) |
 
-```sh
-sh $K/rov-stream.sh <topside-ip>                         # /dev/video0, 1280x720@30, auto mode, UDP 5600
-sh $K/rov-stream.sh <topside-ip> 5600 /dev/video0 1920x1080 30 h264
-sh $K/rov-stream.sh <topside-ip> 5600 test               # test pattern, no camera needed
-```
+`rov-stream.py` is a GStreamer RTSP server. It opens each camera **once**
+and shares it with every viewer. It passes the camera's own H.264 or MJPEG
+through untouched and only encodes on the CPU for raw-only cameras. Browser
+viewing goes through [go2rtc](https://github.com/AlexxIT/go2rtc), which
+`rov-stream.py` starts automatically. go2rtc pulls from the RTSP server
+only while someone is watching, and plays H.264 over WebRTC/MSE and MJPEG
+as MJPEG.
 
-Arguments: `<host> [port] [device] [WxH] [fps] [auto|h264|mjpeg|encode]`.
-`KBPS=2000 sh …` sets the bitrate for `encode` mode. The script prints the
-matching receive command for the topside before it starts. `<host>` can
-also be the subnet broadcast address (e.g. `192.168.2.255`) if the topside's
-address changes.
-
-What it runs (for 1280×720@30), if you'd rather type it yourself:
-
-```sh
-# H.264 camera
-gst-launch-1.0 v4l2src device=/dev/video0 do-timestamp=true ! video/x-h264,width=1280,height=720,framerate=30/1 \
-  ! h264parse config-interval=-1 ! rtph264pay pt=96 config-interval=-1 mtu=1400 \
-  ! udpsink host=<topside-ip> port=5600 sync=false async=false
-# MJPEG camera
-gst-launch-1.0 v4l2src device=/dev/video0 do-timestamp=true ! image/jpeg,width=1280,height=720,framerate=30/1 \
-  ! rtpjpegpay pt=26 mtu=1400 ! udpsink host=<topside-ip> port=5600 sync=false async=false
-```
-
-### On the topside
-
-Install GStreamer (Ubuntu:
-`apt install gstreamer1.0-tools gstreamer1.0-plugins-{base,good,bad} gstreamer1.0-libav`;
-macOS: `brew install gstreamer`; Windows: the installer from
-gstreamer.freedesktop.org), allow UDP 5600 through the firewall, then:
+### Run it
 
 ```sh
-# H.264 (h264 / encode modes)
-gst-launch-1.0 udpsrc port=5600 caps="application/x-rtp,media=video,clock-rate=90000,encoding-name=H264,payload=96" \
-  ! rtpjitterbuffer latency=0 drop-on-latency=true ! rtph264depay ! avdec_h264 ! videoconvert ! autovideosink sync=false
-# MJPEG (mjpeg mode / test pattern)
-gst-launch-1.0 udpsrc port=5600 caps="application/x-rtp,media=video,clock-rate=90000,encoding-name=JPEG,payload=26" \
-  ! rtpjitterbuffer latency=0 drop-on-latency=true ! rtpjpegdepay ! jpegdec ! videoconvert ! autovideosink sync=false
+python3 $K/rov-stream.py                             # every UVC camera → cam0, cam1, … at 1280x720@30
+python3 $K/rov-stream.py --size 1920x1080 --fps 30
+python3 $K/rov-stream.py bow=/dev/video0 aft=/dev/video2:640x480@60:mjpeg   # named, per-camera settings
 ```
 
-H.264 streams also work in **QGroundControl**: Application Settings → Video →
-*UDP h.264 Video Stream*, port 5600.
+It prints the URLs for each camera, for example:
 
-### Multiple cameras
+```
+rtsp://192.168.2.2:8554/cam0       /dev/video0  1280x720@30  mjpeg
+rtsp://192.168.2.2:8554/test       test  1280x720@30  mjpeg
+rtsp://192.168.2.2:8554/test-h264  test  1280x720@30  encode
+browser: http://192.168.2.2:1984/
+status:  http://192.168.2.2:8080/
+```
 
-Run one streamer per camera on its own port, e.g.
-`rov-stream.sh <ip> 5600 /dev/video0` and `rov-stream.sh <ip> 5602 /dev/video2`.
-UVC cameras use even-numbered nodes; the odd ones are metadata. Mind the
-[USB bandwidth note](#5-cameras).
+- **Camera spec:** `NAME=DEVICE[:WxH[@FPS]][:MODE]`, with `MODE` = `auto` (default), `h264`,
+  `mjpeg` or `encode`. The size and fps must be ones the camera offers in
+  that format (`v4l2-ctl -d /dev/video0 --list-formats-ext`).
+- **Options:**
+  - `--port` sets the RTSP port (default 8554).
+  - `--status` sets the status page port (default 8080; `0` turns it off).
+  - `--web` sets the browser port (default 1984; `0` turns go2rtc off).
+  - `--kbps` sets the bitrate for `encode` mode.
+  - `--wait` is how many seconds to wait for cameras at startup (default 30).
+- **Test patterns:** `/test` (MJPEG) and `/test-h264` are always available,
+  to check the network and viewers without a camera.
+- **Ports:** TCP 1984 (browser), TCP 8555 and UDP 8555 (WebRTC),
+  TCP 8554 plus UDP for RTP (RTSP), and TCP 8080 (status page; `--status 0`
+  turns it off). Alpine has no firewall by default.
 
 ### Start on boot
 
 ```sh
-cat > /etc/local.d/rov-stream.start <<'EOF'
-#!/bin/sh
-# restart the stream if the camera drops out or is unplugged
-( while true; do
-    sh /media/mmcblk0p1/rov-usb/rov-stream.sh 192.168.2.1 5600 /dev/video0 1280x720 30
-    sleep 2
-  done ) >> /var/log/rov-stream.log 2>&1 &
-EOF
-chmod +x /etc/local.d/rov-stream.start
-rc-update add local default
+cp $K/rov-stream.initd /etc/init.d/rov-stream && chmod +x /etc/init.d/rov-stream
+echo 'ROV_STREAM_ARGS="--size 1280x720 --fps 30"' > /etc/conf.d/rov-stream   # optional
+rc-update add rov-stream default
+rc-service rov-stream start
 lbu commit mmcblk0p1
 ```
 
+OpenRC's `supervise-daemon` restarts it if it ever exits. The log is in
+`/var/log/rov-stream.log`.
+
+### Viewing
+
+**Browser:** open `http://<pi>:1984/`, then click **stream** next to a
+camera. To go straight to one camera, use
+`http://<pi>:1984/stream.html?src=cam0`. For a bare MJPEG feed (an `<img>`
+tag, or an MJPEG camera), use `http://<pi>:1984/api/stream.mjpeg?src=cam0`.
+No internet is needed, because the viewer page is built into go2rtc.
+
+**Lowest latency (RTSP):**
+
+```sh
+# GStreamer
+gst-launch-1.0 rtspsrc location=rtsp://<pi>:8554/cam0 latency=0 ! decodebin ! videoconvert ! autovideosink sync=false
+# ffplay
+ffplay -fflags nobuffer -flags low_delay -framedrop -rtsp_transport udp rtsp://<pi>:8554/cam0
+```
+
+- **QGroundControl:** Application Settings → Video → *RTSP Video Stream*,
+  URL `rtsp://<pi>:8554/cam0`. This works for H.264 cameras.
+- **VLC:** Media → Open Network Stream. Set *Network caching* to about
+  50 ms under Show more options, because VLC's default adds about 1 s.
+
 ### Keeping latency low
 
-- Pass the camera's compressed format through; only encode on the CPU when
-  you must. H.264 cameras give the best latency per bit.
-- No queues on the Pi, `sync=false` on both ends and `rtpjitterbuffer
-  latency=0` topside. The commands above already do this.
-- Use a wired tether at 100 Mbit/s or more. Wi-Fi adds jitter and retries.
-- Lower resolution or fps if the topside decoder can't keep up. A
-  backlogged decoder is the most common source of "creeping" delay.
-- To measure: film a millisecond stopwatch running on the topside screen,
-  and photograph the screen showing both the stopwatch and the video. The
-  difference is glass-to-glass latency.
+- **Passthrough:** use the camera's compressed format and only encode on
+  the CPU when you must. H.264 cameras give the best latency per bit.
+- **Viewer:** use RTSP with `latency=0` (GStreamer) or `nobuffer`
+  (ffplay) for the lowest delay. In a browser, WebRTC is lowest; MSE and
+  MJPEG add a little buffering.
+- **Tether:** use a wired link at 100 Mbit/s or more. Wi-Fi adds jitter and
+  retries.
+- **Decoder:** lower the resolution or fps if the viewer's decoder can't
+  keep up. A backlogged decoder is the most common source of "creeping"
+  delay.
+- **Measuring:** film a millisecond stopwatch running on the topside
+  screen, and photograph the screen showing both the stopwatch and the
+  video. The difference is glass-to-glass latency.
 
-## 7. PCIe link stability
+## 7. Health check and monitoring
 
-Checks the Pi 5 ↔ µPD720201 link at both ends: link state, plus the error
-flags, which stay set until cleared.
+### One-shot report
+
+```sh
+python3 $K/rov-check.py
+```
+
+This prints PASS/WARN/FAIL for everything between the Pi and the cameras,
+and exits with 0 (all OK), 1 (warnings) or 2 (failures):
+
+| Group | What it checks |
+|---|---|
+| PCIe | Controller present and driver bound. Link speed and width vs. the maximum, flagging `DOWNGRADED`. PCIe error counters at both the hub and the Pi's port |
+| Firmware | SPI flash detected (SST25VF512A / MX25V5126F), firmware version, and whether it **booted from the flash** or was uploaded by the host |
+| USB | Root hubs, hub chips found (X19: 4× USB2422; dev: USB2514), every device with port, speed, power and driver. Cameras or hubs stuck at full speed (12M) are flagged |
+| Cameras | Each UVC camera (`cam0`, `cam1`, … as `rov-stream.py` numbers them), its port and speed, and the best size/fps per format |
+| Kernel log | Counts since boot of: xHCI died, PCIe errors, link down, under-voltage, over-current, enumeration errors, USB resets and disconnects |
+| Pi power | Under-voltage, throttling (now and since boot), the 5 V input voltage (Pi 5 PMIC) and SoC temperature |
+| Services | Whether the RTSP, browser and status ports are listening, and the Pi's IP |
+
+It only reads; it never writes to the chip. `--json` gives the same report
+in machine-readable form.
+
+### Live monitor and soak tests
+
+```sh
+python3 $K/rov-check.py --watch                       # print changes every 2 s
+python3 $K/rov-check.py --watch 5 --log /data/soak-$(date +%F).log
+```
+
+After the first full report, it prints only what changes, with a timestamp:
+- PCIe error counters going up, or the link renegotiating
+- devices connecting and disconnecting
+- cameras appearing and disappearing
+- under-voltage and throttling events
+- every new matching kernel message
+
+For a soak test, start it with `--log` on `/data`, then load the hub for an
+hour or more: all cameras streaming, plus the `fio` and `stress-ng` loads
+below. Afterwards, `grep -E 'WARN|FAIL' /data/soak-*.log` shows anything
+that went wrong.
+
+### Status page in the browser
+
+`rov-stream.py` also serves the report at **`http://<pi>:8080/`**. It
+refreshes every 2 s and links to the video page. Turn it off with
+`--status 0`, or run it on its own with `python3 $K/rov-check.py --serve 8080`.
+`http://<pi>:8080/api/status` returns the same data as JSON.
+
+### Extra tools (all on the card)
+
+| Tool | Use |
+|---|---|
+| `cyme --tree` | A clearer `lsusb -t`: shows speed, power and driver for each port. `cyme --tree --verbose` shows more detail |
+| `vcgencmd get_throttled`, `vcgencmd pmic_read_adc` | Pi 5 throttling flags, and every PMIC voltage and current, including `EXT5V_V` |
+| `iperf3` | Tether bandwidth. Run `iperf3 -s` on the Pi and `iperf3 -c <pi>` (or `-R` for Pi → topside) on the topside. Video needs headroom above the stream bitrates |
+| `fio` | USB storage throughput through the hub, e.g. `fio --name=r --filename=/dev/sda --rw=read --bs=1M --size=2G --direct=1 --readonly` (read-only, safe) |
+| `htop`, `btop` | CPU load per process. `encode`-mode cameras use the CPU; passthrough ones barely do |
+| `stress-ng` | Heat and power load: `stress-ng --cpu 4 --timeout 30m --metrics-brief`. Run it alongside `rov-check --watch` to see whether the 5 V input sags or the Pi throttles under full load |
+
+## 8. PCIe link stability (manual)
+
+`rov-check.py` covers this automatically. These are the raw commands
+behind it, for when you want to look at the registers yourself. They check
+the Pi 5 ↔ µPD720201 link at both ends: link state, plus the error flags,
+which stay set until cleared.
 
 **Snapshot:**
 
@@ -307,7 +387,7 @@ dmesg -c >/dev/null
 ```
 
 Then push traffic through the hub for 5–10 minutes on several ports at
-once. Use camera streams (§6) and/or bulk reads:
+once. Use camera streams (§6) and/or bulk reads (or run the soak test in §7):
 `dd if=/dev/sda of=/dev/null bs=1M count=4000`. Watch from a second
 console:
 

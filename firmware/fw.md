@@ -377,6 +377,10 @@ write needs a clean slate.
    The chip read the flash itself: second image block first,
    CRC16-verified, first block as fallback.
 
+   On the Alpine card, `python3 $K/rov-check.py` runs the same firmware
+   check plus the PCIe link and error counters, the USB tree and Pi power,
+   in one report ([sw.md §7](sw.md#7-health-check-and-monitoring)).
+
 The board is now host-independent. The real end-to-end proof is to boot
 the Pi 5 from a **fresh stock image** (only `dtparam=pciex1` added) and
 check that `lsusb -t` shows the controller's root hubs and the hub chips behind

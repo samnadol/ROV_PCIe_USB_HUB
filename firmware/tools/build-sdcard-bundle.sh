@@ -21,11 +21,16 @@
 #                                and Ubuntu; patched for PCI domains (-D)
 #   src/                         patched loader source + patch
 #   apks/aarch64/                signed local Alpine repo: pciutils, usbutils,
-#                                hwdata-pci/usb, v4l-utils, GStreamer + deps
+#                                hwdata-pci/usb, v4l-utils, GStreamer, RTSP server
+#                                (gst-rtsp-server + Python bindings), go2rtc
+#                                (browser viewer), cyme, vcgencmd, iperf3, fio,
+#                                htop/btop, stress-ng + deps
 #   packages.txt                 what install-alpine.sh installs
 #   keys/*.rsa.pub               public key for that repo
 #   hwdb/usb-hwdb.bin.gz         udev USB name database (lsusb names on Alpine)
-#   install-alpine.sh, upd-status.sh, rov-stream.sh, setup-data.sh, SHA256SUMS
+#   install-alpine.sh, upd-status.sh, rov-check.py, rov-stream.py (+ .initd),
+#   setup-data.sh,
+#   SHA256SUMS
 set -eu
 
 OUT=${1:?usage: $0 <out-dir> [<card-root>]}
@@ -36,7 +41,9 @@ FW_SHA=177560c224c73d040836b17082348036430ecf59e8a32d7736ce2b80b2634f97
 LOADER_REPO=https://github.com/markusj/upd72020x-load
 LOADER_REV=08c72d3   # "Add undocumented MX25L3233F" (SST25VF512A already in table)
 PKGS=${PKGS:-"pciutils usbutils hwdata-pci hwdata-usb v4l-utils
-	gstreamer-tools gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly"}
+	gstreamer-tools gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly
+	gst-rtsp-server python3 py3-gobject3 py3-gst go2rtc
+	cyme raspberrypi-utils-vcgencmd iperf3 fio htop btop stress-ng"}
 PKGS=$(echo $PKGS)   # flatten newlines
 
 ALPINE=3.24
@@ -106,7 +113,9 @@ docker run --rm --platform linux/arm64 -v "$OUT:/o" -v "$WORK:/w" "alpine:$ALPIN
 
 # --- docs, scripts, firmware ---------------------------------------------
 cp "$FW" "$OUT/"
-cp "$HERE/install-alpine.sh" "$HERE/upd-status.sh" "$HERE/rov-stream.sh" "$HERE/setup-data.sh" "$OUT/"
+cp "$HERE/install-alpine.sh" "$HERE/upd-status.sh" "$HERE/rov-check.py" \
+   "$HERE/rov-stream.py" "$HERE/rov-stream.initd" \
+   "$HERE/setup-data.sh" "$OUT/"
 echo "$PKGS" > "$OUT/packages.txt"
 cat > "$OUT/README.txt" <<EOF
 Offline bring-up kit for the ROV PCIe USB hub (uPD720201 + SPI flash).
@@ -116,8 +125,10 @@ ROV_PCIe_USB_HUB repo.
 Alpine (this card, as root):  sh /media/mmcblk0p1/rov-usb/install-alpine.sh
 Ubuntu (sudo -i first):       copy this folder over, then use
                               bin/\$(uname -m)/upd72020x-load
-Status/verify (both):         sh upd-status.sh
-Camera stream (Alpine):       sh rov-stream.sh <topside-ip>     (see sw.md)
+Status/verify (both):         sh upd-status.sh   (controller only)
+Health check (Alpine):        python3 rov-check.py [--watch] [--serve 8080]
+Camera server (Alpine):       python3 rov-stream.py  -> http://<pi>:1984/ (browser),
+                              rtsp://<pi>:8554/cam0  (see sw.md)
 Data partition (Alpine):      sh setup-data.sh                  (see sw.md)
 
 Firmware K2026090.mem v2.0.2.6
