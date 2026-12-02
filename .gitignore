@@ -3,3 +3,6 @@
 **.lck
 **/.history
 *.kicad_prl
+
+# SD-card image build output (firmware/tools/build-sdcard-image.sh)
+firmware/build/

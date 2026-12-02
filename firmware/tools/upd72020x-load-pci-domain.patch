@@ -1,0 +1,56 @@
+--- a/upd72020x-load.c
++++ b/upd72020x-load.c
+@@ -544,6 +544,7 @@
+ void usage() {
+ 
+     printf("upd72020x-load: version 0.1\n");
++    printf("options: -D dom (PCI domain, hex, default 0; e.g. 1 on a Raspberry Pi 5)\n");
+     printf("usage: upd72020 -r -b bus -d dev -f fct -s -o outfile : read eeprom to file (size default is 0x10000 or 64KB)\n");
+     //printf("usage: upd7202 -c -b -d -f -s -i outfile : check eeprom against file\n");
+     printf("usage: upd72020 -w -b bus -d dev -f fct -i infile : write file to eeprom\n");
+@@ -559,7 +560,7 @@
+     int i, fd;
+ 
+     bool is_x1 = true, is_x2 = true;
+-    uint32_t bus, dev, fct;
++    uint32_t dom = 0, bus = 0, dev = 0, fct = 0;
+     uint32_t size = 0x10000;
+     uint32_t rflag = 0;
+     uint32_t wflag = 0;
+@@ -575,7 +576,7 @@
+         exit(1);
+     }
+ 
+-    while ((c = getopt(argc, argv, "rwub:d:f:o:i:l:s:")) != -1) {
++    while ((c = getopt(argc, argv, "rwuD:b:d:f:o:i:l:s:")) != -1) {
+         switch (c) {
+             case 'r':
+                 printf("Doing the reading\n");
+@@ -588,6 +589,9 @@
+             case 'u':
+                 printf("Doing the upload\n");
+                 uflag = 1;
++                break;
++            case 'D':
++                dom = strtoul(optarg, NULL, 16);
+                 break;
+             case 'b':
+                 bflag = 1;
+@@ -619,13 +623,15 @@
+         }
+     }
+ 
++    printf("dom = %x \n", dom);
+     printf("bus = %x \n", bus);
+     printf("dev = %x \n", dev);
+     printf("fct = %x \n", fct);
+     printf("fname = %s \n", filename);
+ 
+-    sprintf(pcicfgfile, "/sys/bus/pci/devices/0000:%02x:%02x.%01x/config",
+-            bus, dev, fct);
++    snprintf(pcicfgfile, sizeof(pcicfgfile),
++            "/sys/bus/pci/devices/%04x:%02x:%02x.%01x/config",
++            dom, bus, dev, fct);
+ 
+     fd = open(pcicfgfile, O_RDWR);
+     if (fd < 0) {
