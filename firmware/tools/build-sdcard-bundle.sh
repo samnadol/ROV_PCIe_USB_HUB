@@ -29,7 +29,8 @@
 #                                hwdata-pci/usb, v4l-utils, GStreamer, RTSP server
 #                                (gst-rtsp-server + Python bindings), go2rtc
 #                                (browser viewer), cyme, vcgencmd, iperf3, fio,
-#                                htop/btop, stress-ng, openssh + deps
+#                                htop/btop, stress-ng, openssh, dmesg
+#                                (util-linux: -w/--follow, -T) + deps
 #                                (packages the card already has, e.g. openssh,
 #                                are dropped and come from its boot repo)
 #   packages.txt                 what install-alpine.sh installs
@@ -57,7 +58,7 @@ LOADER_REV=08c72d3   # "Add undocumented MX25L3233F" (SST25VF512A already in tab
 PKGS=${PKGS:-"pciutils usbutils hwdata-pci hwdata-usb v4l-utils
 	gstreamer-tools gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly
 	gst-rtsp-server python3 py3-gobject3 py3-gst go2rtc
-	cyme raspberrypi-utils-vcgencmd iperf3 fio htop btop stress-ng openssh"}
+	cyme raspberrypi-utils-vcgencmd iperf3 fio htop btop stress-ng openssh dmesg"}
 PKGS=$(echo $PKGS)   # flatten newlines
 
 ALPINE=3.24

@@ -42,7 +42,7 @@ What's on the boot partition:
 | Alpine 3.24 for Pi (stock, untouched) | kernel, initramfs, modloop, boot repo in `apks/` |
 | `usercfg.txt` | `dtparam=pciex1` under `[pi5]`, which enables the PCIe FFC connector |
 | `rov-usb/` | Firmware + loader ([fw.md](fw.md#the-offline-kit-rov-usb)), plus: |
-| `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng` |
+| `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng`, full `dmesg` (`-w` to follow, `-T` for wall-clock times; busybox's has neither) |
 | `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network, and enables the SSH server |
 | `rov-usb/authorized_keys` | Only if built with `SSH_KEYS`: public keys for root's SSH login |
 | `rov-usb/sshd_config.d/root-password.conf` | `PermitRootLogin yes`, so root can log in over SSH with its password (left out with `SSH_ROOT_PASSWORD=0`) |
@@ -101,6 +101,39 @@ stock boot repo) and enables it at boot. Once the network is up
   `SSH_KEYS`, or copied onto the `PIBOOT` partition from your Mac after
   flashing). To add one by hand: `vi /root/.ssh/authorized_keys`, then
   `lbu include /root/.ssh && lbu commit mmcblk0p1`.
+
+### Update the kit on an installed card
+
+To pick up a newer kit (new packages, scripts) without reflashing, and
+keeping your saved config, replace only the card's `rov-usb/` folder. Every
+build signs its repo with a new key, so copy the whole folder, not just the
+new `.apk` files. Build first (`tools/build-sdcard-image.sh build`); the
+updated kit is `build/stage/rov-usb`.
+
+**Over the network** (the Pi has the network up, and SSH to root works):
+
+```sh
+# Pi
+mount -o remount,rw /media/mmcblk0p1
+# Mac, from firmware/
+scp -r build/stage/rov-usb root@<pi-address>:/media/mmcblk0p1/rov-usb.new
+# Pi
+cd /media/mmcblk0p1/rov-usb.new && sha256sum -c -s SHA256SUMS && echo kit OK
+cd /media/mmcblk0p1 && rm -rf rov-usb && mv rov-usb.new rov-usb && cd /
+mount -o remount,ro /media/mmcblk0p1
+```
+
+**With a card reader:** power the Pi off, put the card in the Mac, and
+replace `PIBOOT/rov-usb` with `build/stage/rov-usb`
+(`rm -rf /Volumes/PIBOOT/rov-usb && cp -R build/stage/rov-usb /Volumes/PIBOOT/ && dot_clean /Volumes/PIBOOT && diskutil eject /Volumes/PIBOOT`).
+Then boot the Pi.
+
+Either way, finish on the Pi:
+
+```sh
+sh /media/mmcblk0p1/rov-usb/install-alpine.sh
+lbu commit mmcblk0p1
+```
 
 ## 2. Alpine basics: persistence
 
