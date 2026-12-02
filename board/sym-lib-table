@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "X19-USB-Hub-Board") (type "KiCad") (uri "${KIPRJMOD}/lib/X19-USB-Hub-Board/X19-USB-Hub-Board.kicad_sym") (options "") (descr "X19 USB Hub Board project symbols"))
+)
