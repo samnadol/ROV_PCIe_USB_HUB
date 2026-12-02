@@ -5,7 +5,7 @@ flash to a self-booting board. Covers both boards in this repo:
 
 | Board | Folder | Host controller | SPI flash |
 |---|---|---|---|
-| **X19 USB Hub Board** (production) | [`board/`](../board) (submodule: purduerov/X19-USB-Hub-Board) | U2, µPD720201K8-701-BAC-A | U1, MX25V5126F |
+| **X19 USB Hub Board** (production) | [`board/`](../board) (subtree of purduerov/X19-USB-Hub-Board) | U2, µPD720201K8-701-BAC-A | U1, MX25V5126F |
 | **Dev board** (USB2514) | [`dev_board/ROV_PCIe_USB_HUB_USB2514`](../dev_board/ROV_PCIe_USB_HUB_USB2514) | U1, µPD720201K8-701-BAC-A | U2, SST25VF512A |
 
 The PCIe x1 → FFC adapter for a PC is in
