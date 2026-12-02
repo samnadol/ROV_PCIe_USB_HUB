@@ -13,7 +13,12 @@
 #   PKGS=...     env override of the Alpine package list. The default includes
 #                GStreamer (~140 MB), which needs the 2 GB boot partition made
 #                by build-sdcard-image.sh. For a stock 128 MB card use
-#                PKGS='pciutils usbutils hwdata-pci hwdata-usb v4l-utils'
+#                PKGS='pciutils usbutils hwdata-pci hwdata-usb v4l-utils openssh'
+#   SSH_KEYS=... optional authorized_keys file (public keys) to put in the
+#                bundle; install-alpine.sh installs it for root's SSH login.
+#   SSH_ROOT_PASSWORD=1 (default) lets root log in over SSH with its password
+#                (once one is set with passwd); 0 keeps OpenSSH's key-only
+#                default for root.
 #
 # Contents of the bundle:
 #   K2026090.mem                 firmware v2.0.2.6
@@ -24,17 +29,26 @@
 #                                hwdata-pci/usb, v4l-utils, GStreamer, RTSP server
 #                                (gst-rtsp-server + Python bindings), go2rtc
 #                                (browser viewer), cyme, vcgencmd, iperf3, fio,
-#                                htop/btop, stress-ng + deps
+#                                htop/btop, stress-ng, openssh + deps
+#                                (packages the card already has, e.g. openssh,
+#                                are dropped and come from its boot repo)
 #   packages.txt                 what install-alpine.sh installs
 #   keys/*.rsa.pub               public key for that repo
 #   hwdb/usb-hwdb.bin.gz         udev USB name database (lsusb names on Alpine)
 #   install-alpine.sh, upd-status.sh, rov-check.py, rov-stream.py (+ .initd),
 #   setup-data.sh,
+#   authorized_keys              only if SSH_KEYS was given
+#   sshd_config.d/*.conf         sshd settings install-alpine.sh copies to
+#                                /etc/ssh/sshd_config.d (SSH_ROOT_PASSWORD)
 #   SHA256SUMS
 set -eu
 
 OUT=${1:?usage: $0 <out-dir> [<card-root>]}
 CARD=${2:-}
+SSH_KEYS=${SSH_KEYS:-}
+[ -z "$SSH_KEYS" ] || [ -s "$SSH_KEYS" ] || { echo "SSH_KEYS: $SSH_KEYS is empty or missing"; exit 1; }
+SSH_ROOT_PASSWORD=${SSH_ROOT_PASSWORD:-1}
+case $SSH_ROOT_PASSWORD in 0|1) ;; *) echo "SSH_ROOT_PASSWORD must be 0 or 1"; exit 1;; esac
 HERE=$(cd "$(dirname "$0")" && pwd)
 FW="$HERE/../K2026090.mem"
 FW_SHA=177560c224c73d040836b17082348036430ecf59e8a32d7736ce2b80b2634f97
@@ -43,7 +57,7 @@ LOADER_REV=08c72d3   # "Add undocumented MX25L3233F" (SST25VF512A already in tab
 PKGS=${PKGS:-"pciutils usbutils hwdata-pci hwdata-usb v4l-utils
 	gstreamer-tools gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly
 	gst-rtsp-server python3 py3-gobject3 py3-gst go2rtc
-	cyme raspberrypi-utils-vcgencmd iperf3 fio htop btop stress-ng"}
+	cyme raspberrypi-utils-vcgencmd iperf3 fio htop btop stress-ng openssh"}
 PKGS=$(echo $PKGS)   # flatten newlines
 
 ALPINE=3.24
@@ -116,6 +130,16 @@ cp "$FW" "$OUT/"
 cp "$HERE/install-alpine.sh" "$HERE/upd-status.sh" "$HERE/rov-check.py" \
    "$HERE/rov-stream.py" "$HERE/rov-stream.initd" \
    "$HERE/setup-data.sh" "$OUT/"
+[ -z "$SSH_KEYS" ] || cp "$SSH_KEYS" "$OUT/authorized_keys"
+if [ "$SSH_ROOT_PASSWORD" = 1 ]; then
+	mkdir -p "$OUT/sshd_config.d"
+	cat > "$OUT/sshd_config.d/root-password.conf" <<'EOF'
+# ROV: root may log in over SSH with its password (set it with passwd;
+# an empty password is still refused). Keys keep working too.
+# Built with SSH_ROOT_PASSWORD=1; delete this file for key-only root login.
+PermitRootLogin yes
+EOF
+fi
 echo "$PKGS" > "$OUT/packages.txt"
 cat > "$OUT/README.txt" <<EOF
 Offline bring-up kit for the ROV PCIe USB hub (uPD720201 + SPI flash).
@@ -130,6 +154,9 @@ Health check (Alpine):        python3 rov-check.py [--watch] [--serve 8080]
 Camera server (Alpine):       python3 rov-stream.py  -> http://<pi>:1984/ (browser),
                               rtsp://<pi>:8554/cam0  (see sw.md)
 Data partition (Alpine):      sh setup-data.sh                  (see sw.md)
+SSH (Alpine):                 sshd is enabled by install-alpine.sh; root logs in
+                              with keys from rov-usb/authorized_keys$( [ "$SSH_ROOT_PASSWORD" = 1 ] && printf '%s' ' or its password' )
+                              (see sw.md)
 
 Firmware K2026090.mem v2.0.2.6
   SHA256 $FW_SHA

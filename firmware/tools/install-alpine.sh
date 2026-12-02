@@ -7,7 +7,9 @@
 #
 # Adds the card's signed local package repo (rov-usb/apks) + its public key,
 # installs the packages in packages.txt (pciutils, usbutils, hwdata,
-# v4l-utils, GStreamer) without touching the network,
+# v4l-utils, GStreamer, openssh) without touching the network, enables and
+# starts sshd (root login with keys from rov-usb/authorized_keys and, if the
+# kit was built with SSH_ROOT_PASSWORD=1, root's password),
 # and loads the Renesas xHCI driver module.
 set -eu
 
@@ -35,11 +37,46 @@ if [ ! -s /etc/udev/hwdb.bin ] && [ -f "$HERE/hwdb/usb-hwdb.bin.gz" ]; then
 	gunzip -c "$HERE/hwdb/usb-hwdb.bin.gz" > /usr/lib/udev/hwdb.bin
 fi
 
+# SSH server. OpenSSH's default lets root in by key only; the kit's
+# sshd_config.d/root-password.conf (SSH_ROOT_PASSWORD=1) allows its password.
+# Host keys are generated in /etc/ssh on first start, so lbu saves them.
+if [ -s "$HERE/authorized_keys" ]; then
+	mkdir -p /root/.ssh
+	chmod 700 /root/.ssh
+	touch /root/.ssh/authorized_keys
+	cat /root/.ssh/authorized_keys "$HERE/authorized_keys" |
+		awk 'NF && !seen[$0]++' > /root/.ssh/authorized_keys.new
+	mv /root/.ssh/authorized_keys.new /root/.ssh/authorized_keys
+	chmod 600 /root/.ssh/authorized_keys
+	lbu include /root/.ssh
+fi
+if command -v sshd >/dev/null; then
+	if [ -d "$HERE/sshd_config.d" ]; then
+		mkdir -p /etc/ssh/sshd_config.d
+		cp "$HERE"/sshd_config.d/*.conf /etc/ssh/sshd_config.d/
+	fi
+	rc-update add sshd default >/dev/null
+	rc-service sshd restart   # (re)start so the settings above apply
+fi
+
 modprobe xhci-pci-renesas 2>/dev/null || true
 
 echo
 echo "Installed: $PKGS"
 echo "Loader:    $HERE/bin/$(uname -m)/upd72020x-load"
 echo "Status:    sh $HERE/upd-status.sh"
+NKEYS=$(grep -c . /root/.ssh/authorized_keys 2>/dev/null || true)
+if [ -f /etc/ssh/sshd_config.d/root-password.conf ]; then
+	ROOTPW=$(awk -F: '$1 == "root" { print $2 }' /etc/shadow)
+	case $ROOTPW in
+	""|"*"|"!"*) PW="no root password yet: run passwd" ;;
+	*) PW="root password" ;;
+	esac
+	echo "SSH:       sshd running; root login with ${NKEYS:-0} key(s) or $PW"
+elif [ "${NKEYS:-0}" -gt 0 ]; then
+	echo "SSH:       sshd running; root login with $NKEYS key(s)"
+else
+	echo "SSH:       sshd running, but no keys in /root/.ssh/authorized_keys yet"
+fi
 echo "(Diskless Alpine runs from RAM: re-run this after a reboot, or"
 echo " 'lbu commit mmcblk0p1' to persist the repo/key/package list.)"

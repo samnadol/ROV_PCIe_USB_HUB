@@ -21,6 +21,13 @@ cd firmware                                # at the repo root
 tools/build-sdcard-image.sh build          # optional args: alpine-version (3.24.4), boot MiB (2048)
 ```
 
+SSH options (environment variables for the build script):
+
+- `SSH_KEYS=~/.ssh/id_ed25519.pub` bakes public key(s) into the card for
+  root's SSH login (any `authorized_keys`-format file works).
+- `SSH_ROOT_PASSWORD=0` makes root's SSH login key-only. The default (`1`)
+  also accepts root's password.
+
 This downloads the official `alpine-rpi-<ver>-aarch64.tar.gz` and checks its
 SHA256. It then builds the `rov-usb` kit (`tools/build-sdcard-bundle.sh`)
 and writes everything into `build/rov-alpine-rpi-<ver>.img.xz`. That image
@@ -36,7 +43,9 @@ What's on the boot partition:
 | `usercfg.txt` | `dtparam=pciex1` under `[pi5]`, which enables the PCIe FFC connector |
 | `rov-usb/` | Firmware + loader ([fw.md](fw.md#the-offline-kit-rov-usb)), plus: |
 | `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng` |
-| `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network |
+| `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network, and enables the SSH server |
+| `rov-usb/authorized_keys` | Only if built with `SSH_KEYS`: public keys for root's SSH login |
+| `rov-usb/sshd_config.d/root-password.conf` | `PermitRootLogin yes`, so root can log in over SSH with its password (left out with `SSH_ROOT_PASSWORD=0`) |
 | `rov-usb/rov-stream.py` (+ `.initd`) | Camera server: RTSP + web browser ([§6](#6-low-latency-camera-stream)) |
 | `rov-usb/rov-check.py` | Health check, live monitor and status page ([§7](#7-health-check-and-monitoring)) |
 | `rov-usb/setup-data.sh` | Creates/mounts the ext4 data partition ([§4](#4-data-partition)) |
@@ -74,8 +83,24 @@ on. Log in as `root`; there's no password on a fresh image. Then:
 ```sh
 K=/media/mmcblk0p1/rov-usb
 sh $K/install-alpine.sh
-passwd                  # set a root password before putting it on a network
+passwd                  # root password: needed for SSH password login, and before going on a network
+lbu commit mmcblk0p1    # keep it all across reboots (§2)
 ```
+
+`install-alpine.sh` also starts the SSH server (OpenSSH, from the card's
+stock boot repo) and enables it at boot. Once the network is up
+([§3](#3-network-dhcp)): `ssh root@<pi-address>`. Root can log in with:
+
+- **Its password** (default image). Set it with `passwd` first; an empty
+  password is always refused. Anyone on the tether network can try it, so
+  use a strong one. This is `rov-usb/sshd_config.d/root-password.conf`, copied to
+  `/etc/ssh/sshd_config.d/`. For key-only root login, build with
+  `SSH_ROOT_PASSWORD=0`, or on the Pi:
+  `rm /etc/ssh/sshd_config.d/root-password.conf && rc-service sshd restart && lbu commit mmcblk0p1`.
+- **A key.** Keys come from `rov-usb/authorized_keys` (built in with
+  `SSH_KEYS`, or copied onto the `PIBOOT` partition from your Mac after
+  flashing). To add one by hand: `vi /root/.ssh/authorized_keys`, then
+  `lbu include /root/.ssh && lbu commit mmcblk0p1`.
 
 ## 2. Alpine basics: persistence
 
@@ -134,13 +159,10 @@ iface eth0 inet static
 and give the topside `192.168.2.1/24` (the usual ROV convention). Then
 `rc-service networking restart`.
 
-Optional extras (both offline, from the card's boot repo):
+Optional: a hostname, sent with DHCP requests:
 
 ```sh
-setup-hostname rov && hostname -F /etc/hostname    # name sent with DHCP requests
-setup-sshd -c openssh                              # SSH server
-mkdir -p ~/.ssh && vi ~/.ssh/authorized_keys       # paste your public key
-lbu include /root/.ssh && lbu commit mmcblk0p1
+setup-hostname rov && hostname -F /etc/hostname && lbu commit mmcblk0p1
 ```
 
 On **Ubuntu** stock images, Ethernet already uses DHCP by default

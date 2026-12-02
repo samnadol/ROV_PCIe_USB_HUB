@@ -6,6 +6,10 @@
 #
 #   ./build-sdcard-image.sh <out-dir> [alpine-version] [boot-MiB]
 #       defaults: 3.24.4, 2048
+#   SSH_KEYS=~/.ssh/id_ed25519.pub ./build-sdcard-image.sh ...
+#       bakes those public keys into the card for root's SSH login
+#   SSH_ROOT_PASSWORD=0 ./build-sdcard-image.sh ...
+#       root SSH login by key only (default 1: root's password also works)
 #
 # Needs Docker and internet on the build machine. Output:
 #   <out-dir>/rov-alpine-rpi-<ver>.img.xz  (+ .sha256)
