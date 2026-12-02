@@ -235,6 +235,8 @@ status:  http://192.168.2.2:8080/
 - **Options:**
   - `--port` sets the RTSP port (default 8554).
   - `--status` sets the status page port (default 8080; `0` turns it off).
+  - `--web-config` sets the go2rtc override file (default
+    `/etc/rov-stream/go2rtc.yaml`; see [Configuring go2rtc](#configuring-go2rtc)).
   - `--web` sets the browser port (default 1984; `0` turns go2rtc off).
   - `--kbps` sets the bitrate for `encode` mode.
   - `--wait` is how many seconds to wait for cameras at startup (default 30).
@@ -243,6 +245,49 @@ status:  http://192.168.2.2:8080/
 - **Ports:** TCP 1984 (browser), TCP 8555 and UDP 8555 (WebRTC),
   TCP 8554 plus UDP for RTP (RTSP), and TCP 8080 (status page; `--status 0`
   turns it off). Alpine has no firewall by default.
+
+### Configuring go2rtc
+
+You don't run or configure go2rtc separately. `rov-stream.py` writes its
+config at each start (one go2rtc stream per camera, pointing at the RTSP
+server; go2rtc's own RTSP server turned off because `rov-stream.py` owns
+port 8554) and starts it.
+
+For your own settings, create **`/etc/rov-stream/go2rtc.yaml`**. go2rtc
+merges it on top of the generated config, so you only list what you change.
+`--web-config PATH` uses a different file. A good starting point on the
+ROV:
+
+```yaml
+webrtc:
+  candidates:
+    - 192.168.2.2:8555      # the Pi's tether address (use a static IP, §3)
+  ice_servers: []           # no internet on the tether: skip public STUN servers
+api:
+  username: rov             # optional login for the browser page and API
+  password: change-me
+streams:                    # optional: extra sources served by go2rtc directly,
+  bow-ip: rtsp://192.168.2.50:554/stream1    # e.g. an IP camera
+```
+
+```sh
+mkdir -p /etc/rov-stream && vi /etc/rov-stream/go2rtc.yaml
+rc-service rov-stream restart && lbu commit mmcblk0p1
+```
+
+What each part does:
+- **`webrtc.candidates`** tells browsers which address to send WebRTC video
+  to. Without it, WebRTC may not connect on an isolated tether, and the
+  player quietly falls back to MSE, which has slightly more delay. Force a
+  mode with `http://<pi>:1984/stream.html?src=cam0&mode=webrtc` (or `mse`
+  or `mjpeg`) to compare them.
+- **`ice_servers: []`** stops go2rtc trying to reach public STUN servers,
+  which can't work without internet.
+- **`username`/`password`** protect the page and API from other machines
+  on the network. Requests from the Pi itself are always allowed.
+- **`streams`** can add sources that go2rtc serves directly, without
+  `rov-stream.py`.
+- **WebRTC ports:** TCP and UDP 8555 must be reachable from the topside.
 
 ### Start on boot
 

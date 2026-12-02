@@ -24,8 +24,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-ROOT = os.environ.get("ROV_CHECK_ROOT", "")  # test hook: prefix for a fake /sys
-SYS = ROOT + "/sys"
+SYS = "/sys"
 OK, INFO, SKIP, WARN, FAIL = "OK", "INFO", "SKIP", "WARN", "FAIL"
 RANK = {OK: 0, INFO: 0, SKIP: 0, WARN: 1, FAIL: 2}
 CONTROLLERS = {("0x1912", "0x0014"): "uPD720201", ("0x1912", "0x0015"): "uPD720202"}
@@ -493,7 +492,7 @@ def main():
     ap.add_argument("--no-color", action="store_true")
     a = ap.parse_args()
     color = sys.stdout.isatty() and not a.no_color
-    if os.geteuid() != 0 and not ROOT:
+    if os.geteuid() != 0:
         print("warning: not root; register and kernel-log checks will be skipped", file=sys.stderr)
     if a.serve:
         serve(a.serve)

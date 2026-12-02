@@ -107,8 +107,11 @@ def local_ips():
     return ips or ["<pi-ip>"]
 
 
-def start_web(port, rtsp_port, names):
-    """go2rtc pulls each RTSP mount on demand and serves it to browsers."""
+def start_web(port, rtsp_port, names, override):
+    """go2rtc pulls each RTSP mount on demand and serves it to browsers.
+    The generated config is rebuilt on every start; put your own settings
+    (WebRTC candidates, auth, extra streams) in the override file, which
+    go2rtc merges on top."""
     exe = shutil.which("go2rtc")
     if not exe:
         print("go2rtc not installed: browser viewing disabled", flush=True)
@@ -122,7 +125,11 @@ def start_web(port, rtsp_port, names):
         fh.write("streams:\n")
         for n in names:
             fh.write(f"  {n}: rtsp://127.0.0.1:{rtsp_port}/{n}\n")
-    return subprocess.Popen([exe, "-config", cfg])
+    cmd = [exe, "-config", cfg]
+    if override and os.path.exists(override):
+        cmd += ["-config", override]
+        print(f"go2rtc overrides: {override}", flush=True)
+    return subprocess.Popen(cmd)
 
 
 def main():
@@ -135,6 +142,8 @@ def main():
     ap.add_argument("--wait", type=int, default=30, help="seconds to wait for cameras at startup")
     ap.add_argument("--web", type=int, default=1984, help="browser viewer port (go2rtc); 0 = off")
     ap.add_argument("--status", type=int, default=8080, help="health status page port (rov-check.py); 0 = off")
+    ap.add_argument("--web-config", default="/etc/rov-stream/go2rtc.yaml",
+                    help="extra go2rtc config merged on top, if it exists")
     a = ap.parse_args()
     size = tuple(int(x) for x in a.size.split("x"))
 
@@ -171,7 +180,7 @@ def main():
 
     if server.attach(None) == 0:
         raise SystemExit(f"cannot listen on port {a.port}")
-    web = start_web(a.web, a.port, [s[0] for s in specs]) if a.web else None
+    web = start_web(a.web, a.port, [s[0] for s in specs], a.web_config) if a.web else None
     if web:
         print(f"browser: http://{ips[0]}:{a.web}/", flush=True)
     status = None
