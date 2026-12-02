@@ -41,8 +41,11 @@ KLOG = [
     (WARN, "USB over-current", r"over-?current"),
     (WARN, "USB enumeration error", r"device descriptor read.*error|not accepting address|unable to enumerate"),
     (WARN, "USB device reset", r"reset [\w-]+ USB device"),
-    (WARN, "Renesas FW load failed", r"failed to load firmware renesas"),
+    # Not "..., fallback to ROM": with a flashed ROM the driver always looks
+    # for renesas_usb_fw.mem first, then runs the ROM firmware (expected).
+    (WARN, "Renesas FW load failed", r"failed to load firmware renesas\S*: |firmware failed to download"),
     (INFO, "USB disconnect", r"USB disconnect"),
+    (INFO, "Controller auto-recovered", r"rov-usb-watchdog: recovered "),
 ]
 
 
@@ -93,6 +96,40 @@ def find_controllers():
     return out
 
 
+# AER status register bits (PCIe base spec, AER capability +0x04 / +0x10)
+AER_UNCOR = {4: "DataLinkProtocol", 5: "SurpriseDown", 12: "PoisonedTLP", 13: "FlowControlProtocol",
+             14: "CompletionTimeout", 15: "CompleterAbort", 16: "UnexpectedCompletion",
+             17: "ReceiverOverflow", 18: "MalformedTLP", 19: "ECRC", 20: "UnsupportedRequest",
+             21: "ACSViolation", 22: "UncorrInternal"}
+AER_COR = {0: "ReceiverError", 6: "BadTLP", 7: "BadDLLP", 8: "ReplayRollover", 12: "ReplayTimeout",
+           13: "AdvisoryNonFatal", 14: "CorrInternal", 15: "HeaderLogOverflow"}
+
+
+def aer_status(path):
+    """Error bits latched in the AER capability since boot (or since something
+    cleared them), unmasked only. Unlike the kernel's aer_dev_* counters these
+    also catch errors that never get reported to the kernel, which is the case
+    on the Pi 5's external PCIe port. None if config space isn't readable."""
+    try:
+        with open(path + "/config", "rb") as f:
+            cfg = f.read(4096)
+    except OSError:
+        return None
+    if len(cfg) < 4096:  # extended config space needs root
+        return None
+    off, seen = 0x100, set()
+    while 0x100 <= off < 4096 and off not in seen:
+        seen.add(off)
+        hdr = struct.unpack_from("<I", cfg, off)[0]
+        if hdr & 0xFFFF == 0x0001:  # AER
+            u32 = lambda o: struct.unpack_from("<I", cfg, off + o)[0]
+            unc, cor = u32(0x04) & ~u32(0x08), u32(0x10) & ~u32(0x14)
+            return ([n for b, n in AER_UNCOR.items() if unc >> b & 1],
+                    [n for b, n in AER_COR.items() if cor >> b & 1])
+        off = hdr >> 20
+    return None
+
+
 def aer_counts(path):
     res = {}
     for kind in ("correctable", "nonfatal", "fatal"):
@@ -127,12 +164,20 @@ def check_pcie(r, dev, chip):
     for label, path in (("errors (hub)", dev), ("errors (Pi port)", port)):
         if not path:
             continue
-        c = aer_counts(path)
-        if not c:
-            r.add("PCIe", label, SKIP, "no AER counters")
+        c, bits = aer_counts(path), aer_status(path)
+        if not c and bits is None:
+            r.add("PCIe", label, SKIP, "no AER (run as root to read the registers)")
             continue
-        st = FAIL if c.get("fatal") or c.get("nonfatal") else WARN if c.get("correctable") else OK
-        r.add("PCIe", label, st, ", ".join(f"{k} {v}" for k, v in c.items()))
+        unc, cor = bits or ([], [])
+        st = (FAIL if unc or c.get("fatal") or c.get("nonfatal")
+              else WARN if cor or c.get("correctable") else OK)
+        parts = []
+        if bits is not None:
+            parts.append("since boot: " + ("uncorrectable " + ",".join(unc) + "; " if unc else "")
+                         + ("correctable " + ",".join(cor) if cor else "none" if not unc else ""))
+        if any(c.values()):
+            parts.append("kernel counts " + ", ".join(f"{k} {v}" for k, v in c.items()))
+        r.add("PCIe", label, st, "; ".join(parts).rstrip("; ") or "none")
 
 
 # ----------------------------------------------------------- firmware ----

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build a flashable SD-card image: stock Alpine for Raspberry Pi (aarch64)
-# + the offline rov-usb kit + usercfg.txt (Pi 5 PCIe on), on a 2 GB FAT32
+# + the offline rov-usb kit + usercfg.txt (Pi 5 PCIe on) + pcie_aspm=off in
+# cmdline.txt, on a 2 GB FAT32
 # boot partition. Flash it with Raspberry Pi Imager ("Use custom") or
 # balenaEtcher; the rest of the card is left free for setup-data.sh.
 #
@@ -49,6 +50,14 @@ cat > "$STAGE/usercfg.txt" <<'EOF'
 dtparam=pciex1
 [all]
 EOF
+# PCIe ASPM off: guards against the known Pi 5 + uPD720201 hang on
+# low-power (L1/CLKREQ#) transitions. cmdline.txt is a single line, and
+# like config.txt it is replaced by Alpine boot-file upgrades: re-add it.
+if ! grep -q pcie_aspm= "$STAGE/cmdline.txt"; then
+	printf '%s pcie_aspm=off\n' "$(cat "$STAGE/cmdline.txt")" > "$STAGE/cmdline.txt.new"
+	mv "$STAGE/cmdline.txt.new" "$STAGE/cmdline.txt"
+fi
+cat "$STAGE/cmdline.txt"
 du -sh "$STAGE"
 
 # --- 3. build the image: MBR, p1 = FAT32 'PIBOOT', no loop devices --------

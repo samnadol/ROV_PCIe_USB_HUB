@@ -9,7 +9,8 @@
 # installs the packages in packages.txt (pciutils, usbutils, hwdata,
 # v4l-utils, GStreamer, openssh) without touching the network, enables and
 # starts sshd (root login with keys from rov-usb/authorized_keys and, if the
-# kit was built with SSH_ROOT_PASSWORD=1, root's password),
+# kit was built with SSH_ROOT_PASSWORD=1, root's password), installs and
+# starts the rov-usb-watchdog service (recovers a crashed uPD720201),
 # and loads the Renesas xHCI driver module.
 set -eu
 
@@ -59,12 +60,21 @@ if command -v sshd >/dev/null; then
 	rc-service sshd restart   # (re)start so the settings above apply
 fi
 
+# Controller watchdog: PCI remove + rescan if the kernel declares the
+# uPD720201 dead (PCIe errors), then restarts rov-stream. /etc is saved by lbu.
+install -m 755 "$HERE/rov-usb-watchdog.initd" /etc/init.d/rov-usb-watchdog
+[ "$HERE" = /media/mmcblk0p1/rov-usb ] ||
+	echo "ROV_USB_DIR=$HERE" > /etc/conf.d/rov-usb-watchdog
+rc-update add rov-usb-watchdog default >/dev/null
+rc-service rov-usb-watchdog restart
+
 modprobe xhci-pci-renesas 2>/dev/null || true
 
 echo
 echo "Installed: $PKGS"
 echo "Loader:    $HERE/bin/$(uname -m)/upd72020x-load"
 echo "Status:    sh $HERE/upd-status.sh"
+echo "Watchdog:  rov-usb-watchdog service (log /var/log/rov-usb-watchdog.log)"
 NKEYS=$(grep -c . /root/.ssh/authorized_keys 2>/dev/null || true)
 if [ -f /etc/ssh/sshd_config.d/root-password.conf ]; then
 	ROOTPW=$(awk -F: '$1 == "root" { print $2 }' /etc/shadow)

@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# OpenRC service: recovers the uPD720201 if the kernel declares it dead
+# (rov-usb-watchdog.py). install-alpine.sh installs and enables it.
+name="rov-usb-watchdog"
+description="ROV hub controller watchdog (PCI remove + rescan on HC died)"
+: ${ROV_USB_DIR:=/media/mmcblk0p1/rov-usb}
+command="/usr/bin/python3"
+command_args="-u ${ROV_USB_DIR}/rov-usb-watchdog.py"
+supervisor="supervise-daemon"
+respawn_delay=2
+respawn_max=0
+output_log="/var/log/rov-usb-watchdog.log"
+error_log="/var/log/rov-usb-watchdog.log"
+
+depend() {
+	after localmount modules
+}

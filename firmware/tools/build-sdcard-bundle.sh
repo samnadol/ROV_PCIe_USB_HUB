@@ -37,7 +37,7 @@
 #   keys/*.rsa.pub               public key for that repo
 #   hwdb/usb-hwdb.bin.gz         udev USB name database (lsusb names on Alpine)
 #   install-alpine.sh, upd-status.sh, rov-check.py, rov-stream.py (+ .initd),
-#   setup-data.sh,
+#   rov-usb-watchdog.py (+ .initd), setup-data.sh, setup-rov.sh (runs all setup steps),
 #   authorized_keys              only if SSH_KEYS was given
 #   sshd_config.d/*.conf         sshd settings install-alpine.sh copies to
 #                                /etc/ssh/sshd_config.d (SSH_ROOT_PASSWORD)
@@ -130,7 +130,8 @@ docker run --rm --platform linux/arm64 -v "$OUT:/o" -v "$WORK:/w" "alpine:$ALPIN
 cp "$FW" "$OUT/"
 cp "$HERE/install-alpine.sh" "$HERE/upd-status.sh" "$HERE/rov-check.py" \
    "$HERE/rov-stream.py" "$HERE/rov-stream.initd" \
-   "$HERE/setup-data.sh" "$OUT/"
+   "$HERE/rov-usb-watchdog.py" "$HERE/rov-usb-watchdog.initd" \
+   "$HERE/setup-data.sh" "$HERE/setup-rov.sh" "$OUT/"
 [ -z "$SSH_KEYS" ] || cp "$SSH_KEYS" "$OUT/authorized_keys"
 if [ "$SSH_ROOT_PASSWORD" = 1 ]; then
 	mkdir -p "$OUT/sshd_config.d"
@@ -147,7 +148,9 @@ Offline bring-up kit for the ROV PCIe USB hub (uPD720201 + SPI flash).
 Procedures: firmware/fw.md (provisioning) and firmware/sw.md (software) in the
 ROV_PCIe_USB_HUB repo.
 
-Alpine (this card, as root):  sh /media/mmcblk0p1/rov-usb/install-alpine.sh
+Alpine, everything (as root): sh /media/mmcblk0p1/rov-usb/setup-rov.sh
+                              (asks before each step; --list, --yes, --only, --skip)
+Alpine, packages only:        sh /media/mmcblk0p1/rov-usb/install-alpine.sh
 Ubuntu (sudo -i first):       copy this folder over, then use
                               bin/\$(uname -m)/upd72020x-load
 Status/verify (both):         sh upd-status.sh   (controller only)
@@ -155,6 +158,8 @@ Health check (Alpine):        python3 rov-check.py [--watch] [--serve 8080]
 Camera server (Alpine):       python3 rov-stream.py  -> http://<pi>:1984/ (browser),
                               rtsp://<pi>:8554/cam0  (see sw.md)
 Data partition (Alpine):      sh setup-data.sh                  (see sw.md)
+Controller watchdog (Alpine): rov-usb-watchdog service, enabled by install-alpine.sh;
+                              python3 rov-usb-watchdog.py --recover  (manual)
 SSH (Alpine):                 sshd is enabled by install-alpine.sh; root logs in
                               with keys from rov-usb/authorized_keys$( [ "$SSH_ROOT_PASSWORD" = 1 ] && printf '%s' ' or its password' )
                               (see sw.md)

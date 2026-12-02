@@ -41,9 +41,11 @@ What's on the boot partition:
 |---|---|
 | Alpine 3.24 for Pi (stock, untouched) | kernel, initramfs, modloop, boot repo in `apks/` |
 | `usercfg.txt` | `dtparam=pciex1` under `[pi5]`, which enables the PCIe FFC connector |
+| `cmdline.txt` | Stock line plus `pcie_aspm=off` (PCIe low-power states off; see [§7](#controller-watchdog)). Like `config.txt`, Alpine boot-file upgrades replace it, so re-add it after one |
 | `rov-usb/` | Firmware + loader ([fw.md](fw.md#the-offline-kit-rov-usb)), plus: |
 | `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng`, full `dmesg` (`-w` to follow, `-T` for wall-clock times; busybox's has neither) |
-| `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network, and enables the SSH server |
+| `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network, and enables the SSH server and the controller watchdog |
+| `rov-usb/rov-usb-watchdog.py` (+ `.initd`) | Recovers the uPD720201 automatically if Linux declares it dead ([§7](#controller-watchdog)) |
 | `rov-usb/authorized_keys` | Only if built with `SSH_KEYS`: public keys for root's SSH login |
 | `rov-usb/sshd_config.d/root-password.conf` | `PermitRootLogin yes`, so root can log in over SSH with its password (left out with `SSH_ROOT_PASSWORD=0`) |
 | `rov-usb/rov-stream.py` (+ `.initd`) | Camera server: RTSP + web browser ([§6](#6-low-latency-camera-stream)) |
@@ -78,7 +80,35 @@ diskutil eject /dev/diskN
 ### First boot
 
 Insert the card, connect HDMI + keyboard (or a serial console), and power
-on. Log in as `root`; there's no password on a fresh image. Then:
+on. Log in as `root`; there's no password on a fresh image.
+
+**Quick setup:** `setup-rov.sh` runs every setup step in this guide in
+order, asking before each one, then saves with `lbu commit`:
+
+```sh
+sh /media/mmcblk0p1/rov-usb/setup-rov.sh
+```
+
+| Step | Does | Section |
+|---|---|---|
+| `packages` | `install-alpine.sh`: offline packages, SSH server, controller watchdog | below |
+| `password` | Root password (asked by default only if none is set) | below |
+| `hostname` | Hostname sent with DHCP requests | [§3](#3-network-dhcp) |
+| `network` | eth0 DHCP or static; defaults to the current setting; applied last | [§3](#3-network-dhcp) |
+| `aspm` | `pcie_aspm=off` in the card's `cmdline.txt` (for cards built before it was in the image) | [§7](#controller-watchdog) |
+| `data` | `setup-data.sh`: the `/data` partition | [§4](#4-data-partition) |
+| `stream` | rov-stream camera server as a boot service, with your options | [§6](#start-on-boot) |
+| `go2rtc` | `/etc/rov-stream/go2rtc.yaml` with the WebRTC address (default only with a static IP; never overwrites) | [§6](#configuring-go2rtc) |
+| `uvcquirk` | uvcvideo bandwidth quirk, for raw-only cameras (default no) | [§5](#5-cameras) |
+| `commit` | `lbu commit`; after a hostname change it also retires the old overlay file | [§2](#2-alpine-basics-persistence) |
+
+Every step is safe to re-run. Without questions:
+`setup-rov.sh --yes [--ip 192.168.2.2/24 --gateway 192.168.2.1] [--skip data]`.
+Pick steps with `--only network,stream`; `--list` shows them all and
+`--help` the options. Over SSH, a changed address is applied after the
+commit, so the session can drop safely at the end.
+
+**By hand**, the same steps one at a time:
 
 ```sh
 K=/media/mmcblk0p1/rov-usb
@@ -408,7 +438,7 @@ and exits with 0 (all OK), 1 (warnings) or 2 (failures):
 
 | Group | What it checks |
 |---|---|
-| PCIe | Controller present and driver bound. Link speed and width vs. the maximum, flagging `DOWNGRADED`. PCIe error counters at both the hub and the Pi's port |
+| PCIe | Controller present and driver bound. Link speed and width vs. the maximum, flagging `DOWNGRADED`. PCIe errors at both the hub and the Pi's port, read straight from the AER registers: which error types occurred since boot (correctable such as `BadTLP`/`ReplayTimeout` → WARN, uncorrectable such as `CompletionTimeout` → FAIL). The Pi 5 doesn't report these to the kernel, so `dmesg` and the kernel's AER counters stay silent. Needs root. Anything that clears the registers (the `setpci` loop in [§8](#8-pcie-link-stability-manual)) resets this |
 | Firmware | SPI flash detected (SST25VF512A / MX25V5126F), firmware version, and whether it **booted from the flash** or was uploaded by the host |
 | USB | Root hubs, hub chips found (X19: 4× USB2422; dev: USB2514), every device with port, speed, power and driver. Cameras or hubs stuck at full speed (12M) are flagged |
 | Cameras | Each UVC camera (`cam0`, `cam1`, … as `rov-stream.py` numbers them), its port and speed, and the best size/fps per format |
@@ -444,6 +474,31 @@ that went wrong.
 refreshes every 2 s and links to the video page. Turn it off with
 `--status 0`, or run it on its own with `python3 $K/rov-check.py --serve 8080`.
 `http://<pi>:8080/api/status` returns the same data as JSON.
+
+### Controller watchdog
+
+If PCIe errors stall the uPD720201, the kernel logs
+`xHCI host controller not responding, assume dead` / `HC died` and drops
+every hub and camera. The chip stays on PCIe, though, and a PCI remove +
+rescan brings everything back in about a second with no power cycle.
+
+The `rov-usb-watchdog` service (installed and enabled by
+`install-alpine.sh`) watches the kernel log and does this automatically,
+then restarts `rov-stream` so the cameras are opened again. Its log is
+`/var/log/rov-usb-watchdog.log`. Each recovery also goes to the kernel log
+(`dmesg | grep rov-usb-watchdog`), where `rov-check.py` counts it as
+*Controller auto-recovered*. To recover by hand:
+
+```sh
+python3 $K/rov-usb-watchdog.py --recover
+```
+
+A recovery is a symptom, not a fix: the video drops out for a few seconds.
+Check the PCIe error counters ([§8](#8-pcie-link-stability-manual)) if it
+happens. The image also boots with `pcie_aspm=off`, which avoids a known
+Pi 5 + uPD720201 hang on PCIe low-power transitions. On the X19 test board
+(2026-12-02), ASPM made no difference to its corrected-error rate, but it
+is cheap insurance.
 
 ### Extra tools (all on the card)
 
