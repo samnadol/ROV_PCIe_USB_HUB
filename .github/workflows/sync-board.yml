@@ -1,0 +1,69 @@
+# Keep board/ (git subtree) in sync with purduerov/X19-USB-Hub-Board.
+#
+# Runs daily and on demand (Actions tab → "Sync board/ from X19" → Run
+# workflow). If upstream has new commits, they are merged into board/ with
+# full history and pushed to main. If nothing changed, it does nothing.
+#
+# The run fails (and GitHub emails you) if:
+#   - board/ was edited here in a way that conflicts with upstream. Fix by
+#     running the same `git subtree pull` locally and resolving the conflict.
+#   - the upstream repo is private or deleted. board/ is unaffected (its
+#     files and history live in this repo); disable this workflow, or give
+#     it a token with read access to the private repo.
+name: Sync board/ from X19
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # daily, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-board
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_URL: https://github.com/purduerov/X19-USB-Hub-Board
+  UPSTREAM_BRANCH: master
+  PREFIX: board
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # git subtree needs the full history
+
+      - name: Configure git
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        id: upstream
+        run: |
+          git remote add x19 "$UPSTREAM_URL"
+          git fetch --no-tags x19 "$UPSTREAM_BRANCH"
+          sha=$(git rev-parse FETCH_HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor "$sha" HEAD; then
+            echo "board/ already contains $UPSTREAM_URL@${sha:0:7}"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge upstream into board/
+        if: steps.upstream.outputs.changed == 'true'
+        run: |
+          sha=${{ steps.upstream.outputs.sha }}
+          git subtree pull --prefix="$PREFIX" x19 "$UPSTREAM_BRANCH" \
+            -m "Sync $PREFIX/ from purduerov/X19-USB-Hub-Board@${sha:0:7}"
+          git log --oneline -5
+
+      - name: Push
+        if: steps.upstream.outputs.changed == 'true'
+        run: git push origin HEAD:${{ github.ref_name }}
