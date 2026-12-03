@@ -37,7 +37,7 @@ desc() {
 	stream)   echo "Install and start the rov-stream camera server on boot" ;;
 	go2rtc)   echo "Write /etc/rov-stream/go2rtc.yaml (WebRTC address, no STUN)" ;;
 	uvcquirk) echo "uvcvideo bandwidth quirk (only for raw/YUYV cameras)" ;;
-	commit)   echo "Save everything to the card (lbu commit)" ;;
+	commit)   echo "Save everything to the card (lbu commit, incl. files outside /etc)" ;;
 	esac
 }
 root_pw_unset() { case $(awk -F: '$1 == "root" { print $2 }' /etc/shadow) in ""|"*"|"!"*) return 0 ;; esac; return 1; }
@@ -210,6 +210,7 @@ step_stream() {
 		[ "$STREAM_ARGS" = - ] && STREAM_ARGS=""
 	fi
 	install -m 755 "$HERE/rov-stream.initd" /etc/init.d/rov-stream || return 1
+	lbu include /etc/init.d/rov-stream   # lbu saves only symlinks in /etc/init.d
 	if [ -n "$STREAM_ARGS" ]; then
 		echo "ROV_STREAM_ARGS=\"$STREAM_ARGS\"" > /etc/conf.d/rov-stream
 	else
@@ -248,7 +249,23 @@ step_uvcquirk() {
 	return $rc
 }
 
+# Everything the steps set up outside /etc (lbu only saves /etc by default).
+# Idempotent; also fixes cards set up with older scripts.
+persist_paths() {
+	# our OpenRC scripts: lbu saves only symlinks in /etc/init.d ("@etc/init.d")
+	for f in /etc/init.d/rov-stream /etc/init.d/rov-usb-watchdog; do
+		[ -f "$f" ] && [ ! -L "$f" ] && lbu include "$f"
+	done
+	[ -s /usr/lib/udev/hwdb.bin ] && lbu include /usr/lib/udev/hwdb.bin
+	[ -d /root/.ssh ] && lbu include /root/.ssh
+	if grep -q '^LABEL=ROVDATA ' /etc/fstab 2>/dev/null; then
+		mkdir -p /data && touch /data/.keep && lbu include /data/.keep
+	fi
+	echo "saved outside /etc: $(lbu include -l 2>/dev/null | tr '\n' ' ')"
+}
+
 step_commit() {
+	persist_paths
 	lbu commit "$MEDIA" || return 1
 	# lbu names the overlay after the hostname: after a rename, keep only the
 	# new one (Alpine may load the wrong one if there are two)

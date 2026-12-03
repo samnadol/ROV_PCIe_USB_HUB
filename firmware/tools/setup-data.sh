@@ -41,6 +41,11 @@ mkdir -p "$MNT"
 grep -q "^LABEL=$LABEL " /etc/fstab ||
 	echo "LABEL=$LABEL $MNT ext4 noatime,nofail 0 2" >> /etc/fstab
 mountpoint -q "$MNT" || mount "$MNT"
+# Diskless Alpine boots into a fresh RAM root with no $MNT directory, so
+# the fstab mount would silently fail (nofail). Saving a file inside it in
+# the apkovl recreates the directory before filesystems are mounted.
+touch "$MNT/.keep"
+lbu include "$MNT/.keep"
 df -h "$MNT"
 echo
 echo "Mounted at $MNT. To mount it on every boot: lbu commit mmcblk0p1"

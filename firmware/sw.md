@@ -181,8 +181,24 @@ lbu include /root/.ssh  # also save paths outside /etc
 ```
 
 After a reboot with a committed config, the packages come back by
-themselves. Re-run `install-alpine.sh` only if you want `lsusb` vendor
-names again, because that name database lives outside `/etc`.
+themselves. `lbu` only saves `/etc` unless told otherwise, so the setup
+scripts `lbu include` the few things they put elsewhere:
+
+| Path | Why |
+|---|---|
+| `/etc/init.d/rov-stream`, `/etc/init.d/rov-usb-watchdog` | Our service scripts. `apk` marks `/etc/init.d` as "symlinks only" (`@etc/init.d`), so without this `lbu` keeps the runlevel links but not the scripts, and the services don't start after a reboot |
+| `/usr/lib/udev/hwdb.bin` | `lsusb` vendor/product names (~0.5 MB in the apkovl) |
+| `/root/.ssh` | SSH keys for root |
+| `/data/.keep` | Recreates the `/data` mount point at boot: the RAM root starts without it, and the `nofail` mount would otherwise silently fail |
+
+`lbu include -l` lists them. To add them all on a card set up with older
+scripts, and save, in one command:
+
+```sh
+for f in /etc/init.d/rov-stream /etc/init.d/rov-usb-watchdog; do [ -f $f ] && lbu include $f; done; [ -s /usr/lib/udev/hwdb.bin ] && lbu include /usr/lib/udev/hwdb.bin; [ -d /root/.ssh ] && lbu include /root/.ssh; grep -q '^LABEL=ROVDATA ' /etc/fstab && { mkdir -p /data && touch /data/.keep && lbu include /data/.keep; }; lbu commit mmcblk0p1
+```
+
+(`setup-rov.sh --only commit` does the same.)
 
 Writing to the card by hand:
 `mount -o remount,rw /media/mmcblk0p1`, then copy, then
@@ -244,7 +260,9 @@ lbu commit mmcblk0p1          # mount it on every boot
 It appends partition 2 after the boot partition (partition 1 is never
 touched), formats it `ext4` with label `ROVDATA`, and adds it to
 `/etc/fstab` with `nofail`, so a missing or damaged data partition never
-stops the boot. It's safe to re-run. Formatting 60 GB takes a minute or two.
+stops the boot. It also saves `/data/.keep` with `lbu include`, which
+recreates the mount point at boot ([§2](#2-alpine-basics-persistence)).
+It's safe to re-run. Formatting 60 GB takes a minute or two.
 
 ## 5. Cameras
 
@@ -378,6 +396,7 @@ What each part does:
 
 ```sh
 cp $K/rov-stream.initd /etc/init.d/rov-stream && chmod +x /etc/init.d/rov-stream
+lbu include /etc/init.d/rov-stream    # lbu saves only symlinks in /etc/init.d otherwise
 echo 'ROV_STREAM_ARGS="--size 1280x720 --fps 30"' > /etc/conf.d/rov-stream   # optional
 rc-update add rov-stream default
 rc-service rov-stream start

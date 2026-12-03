@@ -32,10 +32,11 @@ grep -qxF "$HERE/apks" /etc/apk/repositories 2>/dev/null ||
 apk add --no-network $PKGS
 
 # Vendor/product names for lsusb (Alpine's mdev setup has no udev hwdb).
-# /usr/lib is not saved by lbu, so this stays out of the apkovl.
+# /usr/lib is outside /etc, so tell lbu to save it (~0.5 MB in the apkovl).
 if [ ! -s /etc/udev/hwdb.bin ] && [ -f "$HERE/hwdb/usb-hwdb.bin.gz" ]; then
 	mkdir -p /usr/lib/udev
 	gunzip -c "$HERE/hwdb/usb-hwdb.bin.gz" > /usr/lib/udev/hwdb.bin
+	lbu include /usr/lib/udev/hwdb.bin
 fi
 
 # SSH server. OpenSSH's default lets root in by key only; the kit's
@@ -61,8 +62,10 @@ if command -v sshd >/dev/null; then
 fi
 
 # Controller watchdog: PCI remove + rescan if the kernel declares the
-# uPD720201 dead (PCIe errors), then restarts rov-stream. /etc is saved by lbu.
+# uPD720201 dead (PCIe errors), then restarts rov-stream. lbu saves only
+# symlinks in /etc/init.d (apk's "@etc/init.d"), so include the script itself.
 install -m 755 "$HERE/rov-usb-watchdog.initd" /etc/init.d/rov-usb-watchdog
+lbu include /etc/init.d/rov-usb-watchdog
 [ "$HERE" = /media/mmcblk0p1/rov-usb ] ||
 	echo "ROV_USB_DIR=$HERE" > /etc/conf.d/rov-usb-watchdog
 rc-update add rov-usb-watchdog default >/dev/null
@@ -88,5 +91,5 @@ elif [ "${NKEYS:-0}" -gt 0 ]; then
 else
 	echo "SSH:       sshd running, but no keys in /root/.ssh/authorized_keys yet"
 fi
-echo "(Diskless Alpine runs from RAM: re-run this after a reboot, or"
-echo " 'lbu commit mmcblk0p1' to persist the repo/key/package list.)"
+echo "(Diskless Alpine runs from RAM: 'lbu commit mmcblk0p1' saves all of"
+echo " this to the card, including the lsusb name database.)"

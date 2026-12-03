@@ -1,6 +1,7 @@
 #!/sbin/openrc-run
 # OpenRC service: recovers the uPD720201 if the kernel declares it dead
-# (rov-usb-watchdog.py). install-alpine.sh installs and enables it.
+# (rov-usb-watchdog.py). install-alpine.sh installs and enables it, and
+# lbu-includes this file (lbu saves only symlinks in /etc/init.d).
 name="rov-usb-watchdog"
 description="ROV hub controller watchdog (PCI remove + rescan on HC died)"
 : ${ROV_USB_DIR:=/media/mmcblk0p1/rov-usb}

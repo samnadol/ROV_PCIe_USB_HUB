@@ -1,7 +1,9 @@
 #!/sbin/openrc-run
 # OpenRC service for the ROV RTSP camera server (rov-stream.py).
 # Install:  cp rov-stream.initd /etc/init.d/rov-stream && chmod +x /etc/init.d/rov-stream
+#           lbu include /etc/init.d/rov-stream   (lbu saves only symlinks in init.d)
 #           rc-update add rov-stream default && lbu commit mmcblk0p1
+# (setup-rov.sh --only stream does all of this)
 # Options go in /etc/conf.d/rov-stream, e.g.
 #           ROV_STREAM_ARGS="--size 1920x1080 --fps 30"
 name="rov-stream"
