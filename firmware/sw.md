@@ -558,6 +558,7 @@ After the first full report, it prints only what changes, with a timestamp:
 - devices connecting and disconnecting
 - cameras appearing and disappearing
 - under-voltage and throttling events
+- the camera server (`rov-stream.py`) stopping, starting or restarting
 - every new matching kernel message
 
 For a soak test, start it with `--log` on `/data`, then load the hub for an
@@ -568,9 +569,12 @@ that went wrong.
 ### Status page in the browser
 
 `rov-stream.py` also serves the report at **`http://<pi>:8080/`**. It
-refreshes every 2 s and links to the video page. Turn it off with
+refreshes every 2 s and links to the video page. The header shows how long
+the Pi and the camera server have been up; a short camera-server uptime
+means it restarted (see `/var/log/rov-stream.log`). Turn it off with
 `--status 0`, or run it on its own with `python3 $K/rov-check.py --serve 8080`.
-`http://<pi>:8080/api/status` returns the same data as JSON.
+`http://<pi>:8080/api/status` returns the same data as JSON (uptimes under
+`uptime`, in seconds and as text).
 
 ### Controller watchdog
 

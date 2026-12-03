@@ -69,10 +69,58 @@ def speed(s):
     return float(m.group(1)) if m else 0.0
 
 
+def fmt_dur(sec):
+    sec = int(sec)
+    d, sec = divmod(sec, 86400)
+    h, sec = divmod(sec, 3600)
+    m, sec = divmod(sec, 60)
+    if d:
+        return f"{d}d {h}h {m:02d}m"
+    return f"{h}h {m:02d}m" if h else f"{m}m {sec:02d}s"
+
+
+def server_process():
+    """(pid, seconds running) of the rov-stream.py camera server, or None.
+    Matches the python process itself, not supervise-daemon (which has the
+    script in its arguments too but outlives restarts); oldest if several."""
+    try:
+        up, hz = float(rd("/proc/uptime", "0").split()[0]), os.sysconf("SC_CLK_TCK")
+    except (ValueError, OSError):
+        return None
+    found = []
+    for d in glob.glob("/proc/[0-9]*"):
+        try:
+            with open(d + "/cmdline", "rb") as f:
+                args = [a.decode(errors="replace") for a in f.read().split(b"\0") if a]
+            started = int(rd(d + "/stat").rsplit(")", 1)[1].split()[19]) / hz
+        except (OSError, IndexError, ValueError):
+            continue
+        if (args and os.path.basename(args[0]).startswith("python")
+                and any(a.endswith("rov-stream.py") for a in args[1:])):
+            found.append((up - started, int(d[6:])))
+    if not found:
+        return None
+    secs, pid = max(found)
+    return pid, secs
+
+
+def uptimes():
+    try:
+        pi = float(rd("/proc/uptime", "0").split()[0])
+    except ValueError:
+        pi = 0.0
+    srv = server_process()
+    return {"pi_s": int(pi), "pi": fmt_dur(pi),
+            "server_s": int(srv[1]) if srv else None,
+            "server": fmt_dur(srv[1]) if srv else "not running",
+            "server_pid": srv[0] if srv else None}
+
+
 class Report:
     def __init__(self):
         self.time = time.strftime("%Y-%m-%d %H:%M:%S")
         self.checks, self.tree, self.events, self.devices = [], [], [], set()
+        self.uptime = uptimes()
 
     def add(self, group, name, status, detail):
         self.checks.append({"group": group, "name": name, "status": status, "detail": detail})
@@ -83,7 +131,7 @@ class Report:
 
     def as_dict(self):
         return {"time": self.time, "overall": self.overall, "checks": self.checks,
-                "usb_tree": self.tree, "events": self.events}
+                "usb_tree": self.tree, "events": self.events, "uptime": self.uptime}
 
 
 # ---------------------------------------------------------------- PCIe ----
@@ -401,6 +449,8 @@ def fmt_check(c, color):
 def print_report(r, color):
     hdr = f"ROV hub check  {r.time}  overall: {r.overall}"
     print(COLOR[r.overall] + hdr + "\033[0m" if color else hdr)
+    print(f"Pi up {r.uptime['pi']}, camera server " +
+          (f"up {r.uptime['server']} (pid {r.uptime['server_pid']})" if r.uptime["server_pid"] else "not running"))
     group = None
     for c in r.checks:
         if c["group"] != group:
@@ -431,9 +481,15 @@ def watch(interval, log, color):
     emit(f"watching every {interval}s (Ctrl-C to stop)" + (f", logging to {log}" if log else ""))
     prev = {(c["group"], c["name"]): c for c in r.checks}
     prev_devs, prev_lines = r.devices, kernel_lines() or []
+    prev_pid = r.uptime["server_pid"]
     while True:
         time.sleep(interval)
         r = build_report()
+        pid = r.uptime["server_pid"]
+        if pid != prev_pid:
+            emit("camera server " + ("stopped" if not pid else
+                                     f"started (pid {pid})" if not prev_pid else f"restarted (pid {prev_pid} -> {pid})"))
+            prev_pid = pid
         for c in r.checks:
             k = (c["group"], c["name"])
             if k not in prev or (prev[k]["status"], prev[k]["detail"]) != (c["status"], c["detail"]):
@@ -466,7 +522,7 @@ td.g{font-weight:600;white-space:nowrap} .b{display:inline-block;min-width:42px;
 pre{background:#8881;padding:8px;overflow:auto;font-size:12px} #overall{font-size:15px;padding:2px 8px}
 </style></head><body>
 <h1>ROV hub status <span id="overall" class="b">…</span></h1>
-<div class="sub"><span id="time"></span> · refreshes every 2 s ·
+<div class="sub"><span id="time"></span> · Pi up <b id="piup">…</b> · camera server <b id="srvup">…</b> · refreshes every 2 s ·
 <a id="video" href="#">video (browser)</a> · RTSP <code id="rtsp"></code></div>
 <table id="checks"></table>
 <h3>USB tree</h3><pre id="tree"></pre>
@@ -478,6 +534,8 @@ document.getElementById('rtsp').textContent=`rtsp://${h}:8554/cam0`;
 async function tick(){
  try{const r=await (await fetch('/api/status')).json();
   overall.textContent=r.overall; overall.className='b '+r.overall; time.textContent=r.time;
+  piup.textContent=r.uptime.pi; srvup.textContent=r.uptime.server_pid?'up '+r.uptime.server:'not running';
+  srvup.style.color=r.uptime.server_pid?'':'var(--fail)';
   let g='',rows='';
   for(const c of r.checks){rows+=`<tr><td class="g">${c.group!==g?e(g=c.group):''}</td><td><span class="b ${c.status}">${c.status}</span></td><td>${e(c.name)}</td><td>${e(c.detail)}</td></tr>`;}
   checks.innerHTML=rows; tree.textContent=r.usb_tree.join('\\n')||'(none)';
