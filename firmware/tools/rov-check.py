@@ -155,9 +155,10 @@ AER_COR = {0: "ReceiverError", 6: "BadTLP", 7: "BadDLLP", 8: "ReplayRollover", 1
 
 def aer_status(path):
     """Error bits latched in the AER capability since boot (or since something
-    cleared them), unmasked only. Unlike the kernel's aer_dev_* counters these
-    also catch errors that never get reported to the kernel, which is the case
-    on the Pi 5's external PCIe port. None if config space isn't readable."""
+    cleared them), unmasked only. These catch errors the kernel never logged:
+    all of them while the Pi 5 port's error reporting is off (rov-usb-watchdog
+    turns it on; then the kernel clears the bits as it logs them). None if
+    config space isn't readable."""
     try:
         with open(path + "/config", "rb") as f:
             cfg = f.read(4096)
@@ -179,14 +180,40 @@ def aer_status(path):
 
 
 def aer_counts(path):
+    """Kernel AER counts: {kind: (total, {type: count})}, nonzero types only."""
     res = {}
     for kind in ("correctable", "nonfatal", "fatal"):
         txt = rd(f"{path}/aer_dev_{kind}", None)
         if txt is None:
             continue
-        m = re.search(r"TOTAL_ERR_\w+\s+(\d+)", txt)
-        res[kind] = int(m.group(1)) if m else 0
+        pairs = re.findall(r"(\w+) (\d+)", txt)
+        total = sum(int(v) for k, v in pairs if k.startswith("TOTAL_"))
+        res[kind] = (total, {k: int(v) for k, v in pairs if not k.startswith("TOTAL_") and int(v)})
     return res
+
+
+def error_reporting(path):
+    """Device Control error-reporting bits (Cor/NonFatal/Fatal/UR) all on?
+    None if unreadable. Off on the Pi 5's root port unless rov-usb-watchdog
+    turned it on; then the kernel never hears about link errors."""
+    cfg = rd_bytes(path + "/config", 256)
+    if len(cfg) < 256:
+        return None
+    off, seen = cfg[0x34] & 0xFC, set()
+    while off and off not in seen:
+        seen.add(off)
+        if cfg[off] == 0x10:
+            return struct.unpack_from("<H", cfg, off + 8)[0] & 0xF == 0xF
+        off = cfg[off + 1] & 0xFC
+    return None
+
+
+def rd_bytes(path, n):
+    try:
+        with open(path, "rb") as f:
+            return f.read(n)
+    except OSError:
+        return b""
 
 
 def check_pcie(r, dev, chip):
@@ -209,6 +236,13 @@ def check_pcie(r, dev, chip):
         r.add("PCIe", "link", st, f"{cur:g} GT/s x{w} (max {mx:g} GT/s x{mw})"
               + ("" if st == OK else "  DOWNGRADED: check FFC, seating"))
 
+    if port:
+        on = error_reporting(port)
+        if on is not None:
+            r.add("PCIe", "error reporting", OK if on else WARN,
+                  "on: link errors are logged by the kernel (dmesg | grep AER)" if on else
+                  "off on the Pi port: link errors never reach dmesg (rov-usb-watchdog turns it on)")
+
     for label, path in (("errors (hub)", dev), ("errors (Pi port)", port)):
         if not path:
             continue
@@ -217,15 +251,18 @@ def check_pcie(r, dev, chip):
             r.add("PCIe", label, SKIP, "no AER (run as root to read the registers)")
             continue
         unc, cor = bits or ([], [])
-        st = (FAIL if unc or c.get("fatal") or c.get("nonfatal")
-              else WARN if cor or c.get("correctable") else OK)
+        n = {k: v[0] for k, v in c.items()}
+        st = (FAIL if unc or n.get("fatal") or n.get("nonfatal")
+              else WARN if cor or n.get("correctable") else OK)
         parts = []
-        if bits is not None:
-            parts.append("since boot: " + ("uncorrectable " + ",".join(unc) + "; " if unc else "")
-                         + ("correctable " + ",".join(cor) if cor else "none" if not unc else ""))
-        if any(c.values()):
-            parts.append("kernel counts " + ", ".join(f"{k} {v}" for k, v in c.items()))
-        r.add("PCIe", label, st, "; ".join(parts).rstrip("; ") or "none")
+        # with reporting on, the kernel clears the latched bits as it logs them
+        for kind, (total, types) in c.items():
+            if total:
+                parts.append(f"kernel: {kind} {total} (" + ", ".join(f"{k} {v}" for k, v in types.items()) + ")")
+        if unc or cor:
+            parts.append("unlogged: " + ("uncorrectable " + ",".join(unc) + " " if unc else "")
+                         + ("correctable " + ",".join(cor) if cor else ""))
+        r.add("PCIe", label, st, "; ".join(p.strip() for p in parts) or "none")
 
 
 # ----------------------------------------------------------- firmware ----

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Recover the hub's uPD720201 if Linux declares it dead.
+"""Recover the hub's uPD720201 if Linux declares it dead, and make PCIe
+errors on its link show up in the kernel log.
 
 When PCIe errors stall the controller, the kernel logs "HC died" and drops
 every hub and camera behind it, while the chip stays on PCIe. A PCI remove
@@ -9,6 +10,13 @@ the rov-stream service (if running) so cameras are re-opened under their
 new /dev/video nodes. Each recovery is also logged to the kernel log, where
 rov-check.py counts it.
 
+PCIe errors: the kernel's AER driver runs on the Pi 5's PCIe root port, but
+the port's own error reporting (Device Control) is left off, so link errors
+it detects never reach the driver. At startup (and after each recovery) this
+turns it on for the port above each uPD720201. Corrected errors then appear
+in dmesg as "PCIe Bus Error: severity=Correctable" with the error type, and
+in the kernel's aer_dev_* counters.
+
     python3 rov-usb-watchdog.py              watch (normally the OpenRC service)
     python3 rov-usb-watchdog.py --recover    recover every uPD720201 now
 """
@@ -16,6 +24,7 @@ import argparse
 import glob
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -53,6 +62,36 @@ def controllers():
             if (sysread(f"{d}/vendor"), sysread(f"{d}/device")) in RENESAS]
 
 
+def enable_error_reporting(addr):
+    """Set Correctable/Non-Fatal/Fatal/Unsupported Request reporting in the
+    Device Control register of the root port above addr. Lost at reboot and
+    harmless to repeat."""
+    port = os.path.dirname(os.path.realpath(f"/sys/bus/pci/devices/{addr}"))
+    name = os.path.basename(port)
+    try:
+        with open(f"{port}/config", "r+b") as fh:
+            cfg = fh.read(256)
+            off, seen = cfg[0x34] & 0xFC, set()
+            while off and off not in seen:  # find the PCI Express capability
+                seen.add(off)
+                if cfg[off] == 0x10:
+                    break
+                off = cfg[off + 1] & 0xFC
+            else:
+                log(f"{name}: no PCI Express capability, AER reporting not changed")
+                return False
+            ctl = struct.unpack_from("<H", cfg, off + 8)[0]
+            if ctl & 0xF == 0xF:
+                return True
+            fh.seek(off + 8)
+            fh.write(struct.pack("<H", ctl | 0xF))
+    except (OSError, IndexError) as e:
+        log(f"{name}: could not enable PCIe error reporting: {e}")
+        return False
+    log(f"{name}: PCIe error reporting enabled (errors on the {addr} link now appear in dmesg)")
+    return True
+
+
 def usb_devices(addr):
     """Devices (hubs, cameras) enumerated behind this controller's root hubs."""
     return sum(1 for _, dirs, _ in os.walk(f"/sys/bus/pci/devices/{addr}")
@@ -77,6 +116,7 @@ def recover(addr):
     else:
         log(f"recovery of {addr} failed: controller did not come back (power cycle needed?)")
         return False
+    enable_error_reporting(addr)
     time.sleep(5)  # hubs and cameras enumerate
     log(f"recovered {addr}: {usb_devices(addr)} USB devices behind it")
     if subprocess.run(["rc-service", "-q", "rov-stream", "status"],
@@ -89,7 +129,10 @@ def recover(addr):
 def watch():
     fd = os.open("/dev/kmsg", os.O_RDONLY)
     os.lseek(fd, 0, os.SEEK_END)  # only new messages
-    log("watching for uPD720201 failures on " + (", ".join(controllers()) or "no controller yet"))
+    found = controllers()
+    for addr in found:
+        enable_error_reporting(addr)
+    log("watching for uPD720201 failures on " + (", ".join(found) or "no controller yet"))
     last = {}
     while True:
         try:

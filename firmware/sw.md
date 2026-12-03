@@ -535,7 +535,7 @@ and exits with 0 (all OK), 1 (warnings) or 2 (failures):
 
 | Group | What it checks |
 |---|---|
-| PCIe | Controller present and driver bound. Link speed and width vs. the maximum, flagging `DOWNGRADED`. PCIe errors at both the hub and the Pi's port, read straight from the AER registers: which error types occurred since boot (correctable such as `BadTLP`/`ReplayTimeout` → WARN, uncorrectable such as `CompletionTimeout` → FAIL). The Pi 5 doesn't report these to the kernel, so `dmesg` and the kernel's AER counters stay silent. Needs root. Anything that clears the registers (the `setpci` loop in [§8](#8-pcie-link-stability-manual)) resets this |
+| PCIe | Controller present and driver bound. Link speed and width vs. the maximum, flagging `DOWNGRADED`. PCIe errors at both the hub and the Pi's port: the kernel's AER counts per error type (correctable such as `BadTLP`/`ReplayTimeout` → WARN, uncorrectable such as `CompletionTimeout` → FAIL), plus any error bits still latched in the AER registers that the kernel never logged. *Error reporting* shows whether the Pi's port reports errors to the kernel at all ([Controller watchdog](#controller-watchdog)). Needs root |
 | Firmware | SPI flash detected (SST25VF512A / MX25V5126F), firmware version, and whether it **booted from the flash** or was uploaded by the host |
 | USB | Root hubs, hub chips found (X19: 4× USB2422; dev: USB2514), every device with port, speed, power and driver. Cameras or hubs stuck at full speed (12M) are flagged |
 | Cameras | Each UVC camera (`cam0`, `cam1`, … as `rov-stream.py` numbers them), its port and speed, and the best size/fps per format |
@@ -593,6 +593,31 @@ then restarts `rov-stream` so the cameras are opened again. Its log is
 ```sh
 python3 $K/rov-usb-watchdog.py --recover
 ```
+
+**PCIe errors in the kernel log.** The kernel's AER driver runs on the
+Pi 5's PCIe port, but the port's own error reporting (the Device Control
+register) is off. So link errors the port detects never reach the driver,
+and `dmesg` stays silent. At startup, and after each recovery, the watchdog
+turns it on for the port above the uPD720201. It also logs that it did, as
+`rov-usb-watchdog: 0001:00:00.0: PCIe error reporting enabled`. Every
+corrected error then shows up as:
+
+```
+pcieport 0001:00:00.0: AER: Multiple Correctable error message received from 0001:00:00.0
+pcieport 0001:00:00.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+pcieport 0001:00:00.0:    [ 6] BadTLP
+xhci-pci-renesas 0001:01:00.0:    [ 8] Rollover
+xhci-pci-renesas 0001:01:00.0:    [12] Timeout
+```
+
+Follow them with `dmesg -w | grep -A4 AER`. The running totals per error
+type are in `/sys/bus/pci/devices/0001:0{0:00,1:00}.0/aer_dev_correctable`,
+which `rov-check.py` shows. The kernel logs at most 10 reports per 1.25 s
+per device (`aer/correctable_ratelimit_*` in the same directory), so a burst
+of errors can't flood the log; the counters still count every error. By
+hand, without the watchdog:
+`setpci -s 0001:00:00.0 CAP_EXP+0x8.w=000f:000f`. That setting is lost at
+reboot.
 
 A recovery is a symptom, not a fix: the video drops out for a few seconds.
 Check the PCIe error counters ([§8](#8-pcie-link-stability-manual)) if it
