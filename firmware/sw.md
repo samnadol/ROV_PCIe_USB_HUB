@@ -43,7 +43,7 @@ What's on the boot partition:
 | `usercfg.txt` | `dtparam=pciex1` under `[pi5]`, which enables the PCIe FFC connector |
 | `cmdline.txt` | Stock line plus `pcie_aspm=off` (PCIe low-power states off; see [§7](#controller-watchdog)). Like `config.txt`, Alpine boot-file upgrades replace it, so re-add it after one |
 | `rov-usb/` | Firmware + loader ([fw.md](fw.md#the-offline-kit-rov-usb)), plus: |
-| `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng`, full `dmesg` (`-w` to follow, `-T` for wall-clock times; busybox's has neither) |
+| `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng`, full `dmesg` (`-w` to follow, `-T` for wall-clock times; busybox's has neither), `curl` |
 | `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network, and enables the SSH server and the controller watchdog |
 | `rov-usb/rov-usb-watchdog.py` (+ `.initd`) | Recovers the uPD720201 automatically if Linux declares it dead ([§7](#controller-watchdog)) |
 | `rov-usb/authorized_keys` | Only if built with `SSH_KEYS`: public keys for root's SSH login |
