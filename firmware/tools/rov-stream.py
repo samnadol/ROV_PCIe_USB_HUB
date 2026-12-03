@@ -11,14 +11,19 @@ they like; each camera is opened once and shared by all viewers.
 
     python3 rov-stream.py                       # all UVC cameras, 1280x720@30
     python3 rov-stream.py --size 1920x1080 --fps 30
+    python3 rov-stream.py --h264                # H.264 from every camera (MJPEG ones transcoded)
     python3 rov-stream.py cam0=/dev/video0 bow=/dev/video2:640x480@60:mjpeg
 
-Camera spec: NAME=DEVICE[:WxH[@FPS]][:MODE], MODE = auto|h264|mjpeg|encode.
+Camera spec: NAME=DEVICE[:WxH[@FPS]][:MODE], MODE = auto|h264|mjpeg|transcode|encode.
 auto picks, in order of preference:
-  h264    camera outputs H.264  -> passed through (no CPU, lowest bandwidth)
-  mjpeg   camera outputs MJPEG  -> passed through (lowest latency)
-  encode  raw-only camera       -> x264 ultrafast/zerolatency on the CPU
-                                   (the Pi 5 has no hardware H.264 encoder)
+  h264      camera outputs H.264  -> passed through (no CPU, lowest bandwidth)
+  mjpeg     camera outputs MJPEG  -> passed through (lowest latency)
+  encode    raw-only camera       -> x264 ultrafast/zerolatency on the CPU
+                                     (the Pi 5 has no hardware H.264 encoder)
+With --h264, auto delivers H.264 from every camera instead: H.264 cameras
+are still passed through, MJPEG cameras are decoded and re-encoded with x264
+(transcode), raw cameras are encoded. Transcoding costs CPU (JPEG decode +
+x264 for every frame): check the load with top before adding cameras.
 """
 import argparse
 import glob
@@ -60,13 +65,21 @@ def uvc_cameras():
     return cams
 
 
-def pick_mode(dev):
+def pick_mode(dev, prefer_h264=False):
     fmts = set(re.findall(r"'(\w+)'", v4l2(dev, "--list-formats")))
     if "H264" in fmts:
         return "h264"
     if "MJPG" in fmts:
-        return "mjpeg"
+        return "transcode" if prefer_h264 else "mjpeg"
     return "encode"
+
+
+def x264(fps, kbps):
+    # baseline profile (browsers, QGC) is 4:2:0 only: convert to I420
+    # explicitly rather than relying on caps negotiation to find it
+    return (f"videoconvert ! video/x-raw,format=I420 "
+            f"! x264enc tune=zerolatency speed-preset=ultrafast bitrate={kbps} key-int-max={fps} "
+            f"! video/x-h264,profile=baseline ! rtph264pay name=pay0 pt=96 config-interval=-1")
 
 
 def pipeline(dev, w, h, fps, mode, kbps):
@@ -74,9 +87,7 @@ def pipeline(dev, w, h, fps, mode, kbps):
     if dev == "test":
         src = f"videotestsrc is-live=true pattern=ball ! video/x-raw,format=I420,{caps}"
         if mode == "encode":
-            return (f"{src} ! x264enc tune=zerolatency speed-preset=ultrafast bitrate={kbps} "
-                    f"key-int-max={fps} ! video/x-h264,profile=baseline "
-                    f"! rtph264pay name=pay0 pt=96 config-interval=-1")
+            return f"{src} ! {x264(fps, kbps)}"
         return f"{src} ! jpegenc quality=80 ! rtpjpegpay name=pay0 pt=26"
     src = f"v4l2src device={dev} do-timestamp=true"
     if mode == "h264":
@@ -85,10 +96,10 @@ def pipeline(dev, w, h, fps, mode, kbps):
     if mode == "mjpeg":
         # RTP/JPEG carries 4:2:0/4:2:2 only; UVC MJPEG is 4:2:2
         return f"{src} ! image/jpeg,{caps} ! rtpjpegpay name=pay0 pt=26"
+    if mode == "transcode":
+        return f"{src} ! image/jpeg,{caps} ! jpegdec ! {x264(fps, kbps)}"
     if mode == "encode":
-        return (f"{src} ! video/x-raw,{caps} ! videoconvert "
-                f"! x264enc tune=zerolatency speed-preset=ultrafast bitrate={kbps} key-int-max={fps} "
-                f"! video/x-h264,profile=baseline ! rtph264pay name=pay0 pt=96 config-interval=-1")
+        return f"{src} ! video/x-raw,{caps} ! {x264(fps, kbps)}"
     raise SystemExit(f"unknown mode {mode}")
 
 
@@ -138,7 +149,9 @@ def main():
     ap.add_argument("--port", type=int, default=8554)
     ap.add_argument("--size", default="1280x720", help="default WxH (default 1280x720)")
     ap.add_argument("--fps", type=int, default=30)
-    ap.add_argument("--kbps", type=int, default=4000, help="bitrate for encode mode")
+    ap.add_argument("--kbps", type=int, default=4000, help="H.264 bitrate for encode/transcode modes")
+    ap.add_argument("--h264", action="store_true",
+                    help="H.264 from every camera: transcode MJPEG cameras on the CPU (auto mode)")
     ap.add_argument("--wait", type=int, default=30, help="seconds to wait for cameras at startup")
     ap.add_argument("--web", type=int, default=1984, help="browser viewer port (go2rtc); 0 = off")
     ap.add_argument("--status", type=int, default=8080, help="health status page port (rov-check.py); 0 = off")
@@ -171,7 +184,7 @@ def main():
     ips = local_ips()
     for name, dev, w, h, fps, mode in specs:
         if mode == "auto":
-            mode = pick_mode(dev)
+            mode = pick_mode(dev, a.h264)
         f = GstRtspServer.RTSPMediaFactory()
         f.set_launch(f"( {pipeline(dev, w, h, fps, mode, a.kbps)} )")
         f.set_shared(True)  # one camera pipeline shared by all viewers

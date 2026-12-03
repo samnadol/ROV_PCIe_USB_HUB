@@ -21,12 +21,24 @@ cd firmware                                # at the repo root
 tools/build-sdcard-image.sh build          # optional args: alpine-version (3.24.4), boot MiB (2048)
 ```
 
-SSH options (environment variables for the build script):
+Options (environment variables for the build script):
 
 - `SSH_KEYS=~/.ssh/id_ed25519.pub` bakes public key(s) into the card for
   root's SSH login (any `authorized_keys`-format file works).
+- `ROOT_PASSWORD=...` sets root's password. The build stores only its
+  SHA-512 hash, in `rov.conf`. `ROOT_PASSWORD_HASH='$6$...'` passes a ready-made hash instead.
 - `SSH_ROOT_PASSWORD=0` makes root's SSH login key-only. The default (`1`)
   also accepts root's password.
+- `ROV_HOSTNAME` (default `rov`), `ROV_IP` (`dhcp`, or e.g. `192.168.2.2/24`),
+  `ROV_GATEWAY`, `ROV_STREAM_ARGS` (e.g. `--h264`), `ROV_SKIP` (setup
+  steps to leave out): defaults for [`rov.conf`](#first-boot). Each can
+  also be changed in `rov.conf` after flashing.
+- `FIRSTBOOT=0` builds a card that does **not** set itself up (the older
+  behaviour: you run `setup-rov.sh` by hand).
+
+```sh
+SSH_KEYS=~/.ssh/id_ed25519.pub ROOT_PASSWORD='a strong one' tools/build-sdcard-image.sh build
+```
 
 This downloads the official `alpine-rpi-<ver>-aarch64.tar.gz` and checks its
 SHA256. It then builds the `rov-usb` kit (`tools/build-sdcard-bundle.sh`)
@@ -40,10 +52,14 @@ What's on the boot partition:
 | Path | What |
 |---|---|
 | Alpine 3.24 for Pi (stock, untouched) | kernel, initramfs, modloop, boot repo in `apks/` |
+| `rov.conf` | First-boot settings: hostname, network, stream options, root password hash ([First boot](#first-boot)) |
+| `rov.apkovl.tar.gz` | Starter config Alpine loads at boot: DHCP, SSH server, your SSH keys, and the one-shot `rov-firstboot` service. The first boot replaces it with the full saved config |
+| `rov-firstboot.log` | Appears after the first boot: what the setup did |
 | `usercfg.txt` | `dtparam=pciex1` under `[pi5]`, which enables the PCIe FFC connector |
 | `cmdline.txt` | Stock line plus `pcie_aspm=off` (PCIe low-power states off; see [§7](#controller-watchdog)). Like `config.txt`, Alpine boot-file upgrades replace it, so re-add it after one |
 | `rov-usb/` | Firmware + loader ([fw.md](fw.md#the-offline-kit-rov-usb)), plus: |
 | `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng`, full `dmesg` (`-w` to follow, `-T` for wall-clock times; busybox's has neither), `curl` |
+| `rov-usb/rov-firstboot.sh` (+ `.initd`) | The unattended first-boot setup ([First boot](#first-boot)) |
 | `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network, and enables the SSH server and the controller watchdog |
 | `rov-usb/rov-usb-watchdog.py` (+ `.initd`) | Recovers the uPD720201 automatically if Linux declares it dead ([§7](#controller-watchdog)) |
 | `rov-usb/authorized_keys` | Only if built with `SSH_KEYS`: public keys for root's SSH login |
@@ -79,11 +95,51 @@ diskutil eject /dev/diskN
 
 ### First boot
 
-Insert the card, connect HDMI + keyboard (or a serial console), and power
-on. Log in as `root`; there's no password on a fresh image.
+**The card sets itself up.** Insert it, connect Ethernet, and power on.
+Nothing else is needed: no keyboard, monitor or login.
 
-**Quick setup:** `setup-rov.sh` runs every setup step in this guide in
-order, asking before each one, then saves with `lbu commit`:
+1. Alpine boots with the starter config (`rov.apkovl.tar.gz`): DHCP on
+   eth0, hostname `rov`, and the SSH server with your build's keys.
+2. The `rov-firstboot` service then runs `setup-rov.sh --yes` in the
+   background with the values from `rov.conf`. That installs the packages,
+   the SSH settings and the controller watchdog, sets the hostname and
+   network, creates `/data` and starts the camera server.
+3. When it succeeds, it saves everything with `lbu commit` and removes
+   itself. From then on every boot starts the services directly.
+
+It takes about two minutes, most of it formatting `/data`. SSH works during
+it. Follow it with `tail -f /var/log/rov-firstboot.log`. Afterwards the log
+is also on the card as `rov-firstboot.log`, readable on your computer.
+
+**If it fails**, nothing is saved, so the next boot tries again from the
+start. Read `rov-firstboot.log`, fix `rov.conf` (for example
+`ROV_SKIP='data'` on a card with no free space), and reboot.
+
+**`rov.conf`** is on the card's `PIBOOT` partition. After flashing, open it
+in any text editor on your computer, before the Pi's first boot:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ROV_HOSTNAME` | `rov` | Hostname (sent with DHCP requests) |
+| `ROV_IP` | `dhcp` | Or a static address, e.g. `192.168.2.2/24` |
+| `ROV_GATEWAY` | empty | For a static address: usually the topside, e.g. `192.168.2.1`. Empty means none |
+| `ROV_STREAM_ARGS` | empty | [rov-stream options](#run-it), e.g. `--h264` |
+| `ROV_ROOT_PASSWORD_HASH` | from the build | Root's password as a hash: `openssl passwd -6` makes one. Empty means no password |
+| `ROV_SKIP` | empty | Setup steps to leave out, e.g. `data` |
+
+Keep the single quotes around each value. An invalid file or hash stops
+the setup before it changes anything, and the log says why. `rov.conf` is
+read only on the first boot. To apply edits later, on the Pi:
+`sh /media/mmcblk0p1/rov-usb/rov-firstboot.sh`.
+
+**Logging in:** `ssh root@rov.local` doesn't work (Alpine has no mDNS).
+Find the address in your router's DHCP list under the hostname, or use the
+static address. Root logs in with your key, or the password once the setup
+has applied it. On the console, root has no password until then.
+
+**By hand instead** (a card built with `FIRSTBOOT=0`, or to change settings
+later): `setup-rov.sh` runs every setup step in this guide in order,
+asking before each one, then saves with `lbu commit`:
 
 ```sh
 sh /media/mmcblk0p1/rov-usb/setup-rov.sh
@@ -108,7 +164,7 @@ Pick steps with `--only network,stream`; `--list` shows them all and
 `--help` the options. Over SSH, a changed address is applied after the
 commit, so the session can drop safely at the end.
 
-**By hand**, the same steps one at a time:
+**Step by step**, the same steps one at a time:
 
 ```sh
 K=/media/mmcblk0p1/rov-usb
@@ -308,7 +364,9 @@ like. Nothing on the Pi needs to know the topside's address.
 
 `rov-stream.py` is a GStreamer RTSP server. It opens each camera **once**
 and shares it with every viewer. It passes the camera's own H.264 or MJPEG
-through untouched and only encodes on the CPU for raw-only cameras. Browser
+through untouched and only encodes on the CPU for raw-only cameras. With
+`--h264`, every camera comes out as H.264: MJPEG cameras are then
+transcoded on the CPU (see [below](#h264-from-every-camera)). Browser
 viewing goes through [go2rtc](https://github.com/AlexxIT/go2rtc), which
 `rov-stream.py` starts automatically. go2rtc pulls from the RTSP server
 only while someone is watching, and plays H.264 over WebRTC/MSE and MJPEG
@@ -320,6 +378,7 @@ as MJPEG.
 python3 $K/rov-stream.py                             # every UVC camera → cam0, cam1, … at 1280x720@30
 python3 $K/rov-stream.py --size 1920x1080 --fps 30
 python3 $K/rov-stream.py bow=/dev/video0 aft=/dev/video2:640x480@60:mjpeg   # named, per-camera settings
+python3 $K/rov-stream.py --h264                      # H.264 from every camera (MJPEG ones transcoded)
 ```
 
 It prints the URLs for each camera, for example:
@@ -333,7 +392,7 @@ status:  http://192.168.2.2:8080/
 ```
 
 - **Camera spec:** `NAME=DEVICE[:WxH[@FPS]][:MODE]`, with `MODE` = `auto` (default), `h264`,
-  `mjpeg` or `encode`. The size and fps must be ones the camera offers in
+  `mjpeg`, `transcode` or `encode`. The size and fps must be ones the camera offers in
   that format (`v4l2-ctl -d /dev/video0 --list-formats-ext`).
 - **Options:**
   - `--port` sets the RTSP port (default 8554).
@@ -341,13 +400,32 @@ status:  http://192.168.2.2:8080/
   - `--web-config` sets the go2rtc override file (default
     `/etc/rov-stream/go2rtc.yaml`; see [Configuring go2rtc](#configuring-go2rtc)).
   - `--web` sets the browser port (default 1984; `0` turns go2rtc off).
-  - `--kbps` sets the bitrate for `encode` mode.
+  - `--h264` makes `auto` deliver H.264 from every camera (below).
+  - `--kbps` sets the H.264 bitrate for `encode` and `transcode` (default 4000).
   - `--wait` is how many seconds to wait for cameras at startup (default 30).
 - **Test patterns:** `/test` (MJPEG) and `/test-h264` are always available,
   to check the network and viewers without a camera.
 - **Ports:** TCP 1984 (browser), TCP 8555 and UDP 8555 (WebRTC),
   TCP 8554 plus UDP for RTP (RTSP), and TCP 8080 (status page; `--status 0`
   turns it off). Alpine has no firewall by default.
+
+### H.264 from every camera
+
+| Camera outputs | `auto` | `auto` with `--h264` |
+|---|---|---|
+| H.264 (hardware encoder in the camera) | passed through | passed through |
+| MJPEG | passed through | **transcoded**: decoded and re-encoded with x264 on the CPU |
+| Raw only (YUYV) | encoded with x264 | encoded with x264 |
+
+H.264 needs about a tenth of MJPEG's bandwidth, and QGroundControl only
+plays H.264. The cost is CPU: the Pi 5 has no hardware H.264 encoder
+(and no hardware JPEG decoder), so each transcoded camera costs a JPEG decode plus an
+x264 encode for every frame, and adds the time those take to the latency. Watch `top` while adding
+cameras. Lower `--size`/`--fps`, or mix modes per camera
+(`aft=/dev/video2:transcode`), if the Pi can't keep up.
+
+The x264 settings are fixed for latency: `ultrafast` preset,
+`zerolatency` tune, baseline profile, a keyframe every second.
 
 ### Configuring go2rtc
 

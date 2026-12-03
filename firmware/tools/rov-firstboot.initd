@@ -1,0 +1,20 @@
+#!/sbin/openrc-run
+# First boot of a freshly flashed ROV card. Shipped only in the image's
+# starter overlay (rov.apkovl.tar.gz); lbu never saves it. It starts
+# rov-usb/rov-firstboot.sh in the background, which applies rov.conf, runs
+# setup-rov.sh, removes this service and saves everything with lbu commit.
+# If setup fails nothing is saved, so it simply runs again on the next boot.
+name="rov-firstboot"
+description="ROV first-boot setup from rov.conf on the boot card"
+: ${ROV_CARD:=/media/mmcblk0p1}
+
+depend() {
+	need localmount
+	after *
+}
+
+start() {
+	ebegin "ROV first-boot setup, in the background (log: /var/log/rov-firstboot.log)"
+	( setsid sh "$ROV_CARD/rov-usb/rov-firstboot.sh" </dev/null >>/var/log/rov-firstboot.log 2>&1 & )
+	eend $?
+}

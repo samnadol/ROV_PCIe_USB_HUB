@@ -38,6 +38,7 @@
 #   hwdb/usb-hwdb.bin.gz         udev USB name database (lsusb names on Alpine)
 #   install-alpine.sh, upd-status.sh, rov-check.py, rov-stream.py (+ .initd),
 #   rov-usb-watchdog.py (+ .initd), setup-data.sh, setup-rov.sh (runs all setup steps),
+#   rov-firstboot.sh (+ .initd)  unattended first boot from rov.conf
 #   authorized_keys              only if SSH_KEYS was given
 #   sshd_config.d/*.conf         sshd settings install-alpine.sh copies to
 #                                /etc/ssh/sshd_config.d (SSH_ROOT_PASSWORD)
@@ -131,7 +132,8 @@ cp "$FW" "$OUT/"
 cp "$HERE/install-alpine.sh" "$HERE/upd-status.sh" "$HERE/rov-check.py" \
    "$HERE/rov-stream.py" "$HERE/rov-stream.initd" \
    "$HERE/rov-usb-watchdog.py" "$HERE/rov-usb-watchdog.initd" \
-   "$HERE/setup-data.sh" "$HERE/setup-rov.sh" "$OUT/"
+   "$HERE/setup-data.sh" "$HERE/setup-rov.sh" \
+   "$HERE/rov-firstboot.sh" "$HERE/rov-firstboot.initd" "$OUT/"
 [ -z "$SSH_KEYS" ] || cp "$SSH_KEYS" "$OUT/authorized_keys"
 if [ "$SSH_ROOT_PASSWORD" = 1 ]; then
 	mkdir -p "$OUT/sshd_config.d"
@@ -148,6 +150,8 @@ Offline bring-up kit for the ROV PCIe USB hub (uPD720201 + SPI flash).
 Procedures: firmware/fw.md (provisioning) and firmware/sw.md (software) in the
 ROV_PCIe_USB_HUB repo.
 
+First boot (image):           sets itself up from ../rov.conf (rov-firstboot.sh);
+                              log in ../rov-firstboot.log
 Alpine, everything (as root): sh /media/mmcblk0p1/rov-usb/setup-rov.sh
                               (asks before each step; --list, --yes, --only, --skip)
 Alpine, packages only:        sh /media/mmcblk0p1/rov-usb/install-alpine.sh
