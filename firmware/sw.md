@@ -377,21 +377,33 @@ as MJPEG.
 ```sh
 python3 $K/rov-stream.py                             # every UVC camera → cam0, cam1, … at 1280x720@30
 python3 $K/rov-stream.py --size 1920x1080 --fps 30
-python3 $K/rov-stream.py bow=/dev/video0 aft=/dev/video2:640x480@60:mjpeg   # named, per-camera settings
+python3 $K/rov-stream.py bow=usb:5-1.1 aft=usb:5-2.1:640x480@30:mjpeg   # named, per-camera settings
 python3 $K/rov-stream.py --h264                      # H.264 from every camera (MJPEG ones transcoded)
 ```
 
 It prints the URLs for each camera, for example:
 
 ```
-rtsp://192.168.2.2:8554/cam0       /dev/video0  1280x720@30  mjpeg
-rtsp://192.168.2.2:8554/test       test  1280x720@30  mjpeg
-rtsp://192.168.2.2:8554/test-h264  test  1280x720@30  encode
+rtsp://192.168.2.2:8554/cam0       usb 5-1.1 (exploreHD USB Camera: exploreHD), now /dev/video3  1280x720@30  h264
+rtsp://192.168.2.2:8554/cam1       usb 5-2.1 (Innomaker-U20CAM-1080p-S1: Inno), now /dev/video6  1280x720@30  mjpeg
 browser: http://192.168.2.2:1984/
 status:  http://192.168.2.2:8080/
 ```
 
-- **Camera spec:** `NAME=DEVICE[:WxH[@FPS]][:MODE]`, with `MODE` = `auto` (default), `h264`,
+- **One stream per camera:** `cam0`, `cam1`, … are numbered in USB port
+  order (`5-1.1` is the camera on hub 1, port 1), so a camera keeps its
+  name as long as it stays on its port. A camera with several video nodes
+  gets its best format: the exploreHD has MJPEG/YUYV on one node and H.264
+  on another, and streams H.264.
+- **Re-plugging:** streams follow the camera's USB port, not its
+  `/dev/videoN`. If a camera drops off the bus and comes back under new
+  nodes, the next viewer to connect gets it again, with no restart; the log
+  says `cam0: USB 5-1.1 is now /dev/video2`. While it's gone, viewers get
+  an error. A camera that wasn't there at startup needs a restart
+  (`rc-service rov-stream restart`).
+- **Camera spec:** `NAME=DEVICE[:WxH[@FPS]][:MODE]`, with `DEVICE` = `usb:PORT`
+  (the ports are printed at startup and on the status page) or `/dev/videoN`
+  (also followed by its USB port), and `MODE` = `auto` (default), `h264`,
   `mjpeg`, `transcode` or `encode`. The size and fps must be ones the camera offers in
   that format (`v4l2-ctl -d /dev/video0 --list-formats-ext`).
 - **Options:**
@@ -403,8 +415,6 @@ status:  http://192.168.2.2:8080/
   - `--h264` makes `auto` deliver H.264 from every camera (below).
   - `--kbps` sets the H.264 bitrate for `encode` and `transcode` (default 4000).
   - `--wait` is how many seconds to wait for cameras at startup (default 30).
-- **Test patterns:** `/test` (MJPEG) and `/test-h264` are always available,
-  to check the network and viewers without a camera.
 - **Ports:** TCP 1984 (browser), TCP 8555 and UDP 8555 (WebRTC),
   TCP 8554 plus UDP for RTP (RTSP), and TCP 8080 (status page; `--status 0`
   turns it off). Alpine has no firewall by default.
@@ -422,7 +432,7 @@ plays H.264. The cost is CPU: the Pi 5 has no hardware H.264 encoder
 (and no hardware JPEG decoder), so each transcoded camera costs a JPEG decode plus an
 x264 encode for every frame, and adds the time those take to the latency. Watch `top` while adding
 cameras. Lower `--size`/`--fps`, or mix modes per camera
-(`aft=/dev/video2:transcode`), if the Pi can't keep up.
+(`aft=usb:5-2.1:transcode`), if the Pi can't keep up.
 
 The x264 settings are fixed for latency: `ultrafast` preset,
 `zerolatency` tune, baseline profile, a keyframe every second.
@@ -538,7 +548,7 @@ and exits with 0 (all OK), 1 (warnings) or 2 (failures):
 | PCIe | Controller present and driver bound. Link speed and width vs. the maximum, flagging `DOWNGRADED`. PCIe errors at both the hub and the Pi's port: the kernel's AER counts per error type (correctable such as `BadTLP`/`ReplayTimeout` → WARN, uncorrectable such as `CompletionTimeout` → FAIL), plus any error bits still latched in the AER registers that the kernel never logged. *Error reporting* shows whether the Pi's port reports errors to the kernel at all ([Controller watchdog](#controller-watchdog)). Needs root |
 | Firmware | SPI flash detected (SST25VF512A / MX25V5126F), firmware version, and whether it **booted from the flash** or was uploaded by the host |
 | USB | Root hubs, hub chips found (X19: 4× USB2422; dev: USB2514), every device with port, speed, power and driver. Cameras or hubs stuck at full speed (12M) are flagged |
-| Cameras | Each UVC camera (`cam0`, `cam1`, … as `rov-stream.py` numbers them), its port and speed, and the best size/fps per format |
+| Cameras | Each UVC camera (`cam0`, `cam1`, … in USB port order, as `rov-stream.py` numbers them), its port and speed, the best size/fps per format across all its video nodes (H.264 first), and the nodes |
 | Kernel log | Counts since boot of: xHCI died, PCIe errors, link down, under-voltage, over-current, enumeration errors, USB resets and disconnects |
 | Pi power | Under-voltage, throttling (now and since boot), the 5 V input voltage (Pi 5 PMIC) and SoC temperature |
 | Services | Whether the RTSP, browser and status ports are listening, and the Pi's IP |

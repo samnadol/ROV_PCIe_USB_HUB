@@ -6,15 +6,23 @@ Serves every UVC camera at
     http://<pi>:1984/          any web browser (via go2rtc: WebRTC/MSE for
                                H.264, MJPEG for MJPEG cameras)
     http://<pi>:8080/          hub/link/USB/camera health page (rov-check.py)
-plus test patterns /test (MJPEG) and /test-h264. Viewers connect whenever
-they like; each camera is opened once and shared by all viewers.
+Viewers connect whenever they like; each camera is opened once and shared
+by all viewers.
+
+One stream per physical camera, numbered in USB port order (cam0 is the
+camera on the lowest hub port). A camera with several video nodes (e.g. the
+exploreHD: MJPEG/YUYV on one, H.264 on another) gets its best one. Streams
+follow the camera's USB port, not its /dev/videoN: if it drops off the bus
+and comes back under a new node, the next viewer gets it again.
 
     python3 rov-stream.py                       # all UVC cameras, 1280x720@30
     python3 rov-stream.py --size 1920x1080 --fps 30
     python3 rov-stream.py --h264                # H.264 from every camera (MJPEG ones transcoded)
-    python3 rov-stream.py cam0=/dev/video0 bow=/dev/video2:640x480@60:mjpeg
+    python3 rov-stream.py bow=usb:5-1.1 aft=usb:5-2.1:640x480@30:mjpeg
+    python3 rov-stream.py cam0=/dev/video0      # a node; still followed by USB port
 
-Camera spec: NAME=DEVICE[:WxH[@FPS]][:MODE], MODE = auto|h264|mjpeg|transcode|encode.
+Camera spec: NAME=DEVICE[:WxH[@FPS]][:MODE], DEVICE = usb:PORT (see
+cameras listed at startup) or /dev/videoN, MODE = auto|h264|mjpeg|transcode|encode.
 auto picks, in order of preference:
   h264      camera outputs H.264  -> passed through (no CPU, lowest bandwidth)
   mjpeg     camera outputs MJPEG  -> passed through (lowest latency)
@@ -50,23 +58,60 @@ def v4l2(dev, *args):
         return ""
 
 
-def uvc_cameras():
-    """UVC capture nodes only: skips UVC metadata nodes and the Pi 5's own
-    camera/ISP nodes (rp1-cfe, pispbe)."""
-    cams = []
+COMPRESSED = {"H264", "HEVC", "MJPG", "JPEG", "MPEG", "MPG4"}
+WANT = {"h264": "H264", "mjpeg": "MJPG", "transcode": "MJPG", "encode": "raw"}
+
+
+def has_fmt(fmts, want):
+    return bool(fmts - COMPRESSED) if want == "raw" else want in fmts
+
+
+def usb_port(dev):
+    """USB port path of a video node's camera, e.g. '5-1.1', or None."""
+    iface = os.path.realpath(f"/sys/class/video4linux/{os.path.basename(dev)}/device")
+    port = os.path.basename(os.path.dirname(iface))
+    return port if re.fullmatch(r"\d+-[\d.]+", port) else None
+
+
+def port_key(port):
+    return [int(x) for x in re.findall(r"\d+", port)]
+
+
+def uvc_nodes():
+    """UVC capture nodes as (dev, usb port, formats, card name). Skips UVC
+    metadata nodes and the Pi 5's own camera/ISP nodes (rp1-cfe, pispbe)."""
+    nodes = []
     for dev in sorted(glob.glob("/dev/video*"), key=lambda d: int(re.sub(r"\D", "", d) or 0)):
         info = v4l2(dev, "--info")
         if "uvcvideo" not in info:
             continue
-        if not re.findall(r"'(\w+)'", v4l2(dev, "--list-formats")):
+        fmts = set(re.findall(r"'(\w+)'", v4l2(dev, "--list-formats")))
+        if not fmts:
             continue  # metadata node
         card = re.search(r"Card type\s*:\s*(.+)", info)
-        cams.append((dev, card.group(1).strip() if card else "?"))
-    return cams
+        nodes.append((dev, usb_port(dev), fmts, card.group(1).strip() if card else "?"))
+    return nodes
 
 
-def pick_mode(dev, prefer_h264=False):
-    fmts = set(re.findall(r"'(\w+)'", v4l2(dev, "--list-formats")))
+def cameras():
+    """Physical cameras as (usb port, card name, formats of all its nodes),
+    in USB port order."""
+    cams = {}
+    for dev, port, fmts, card in uvc_nodes():
+        if port:
+            cams.setdefault(port, [card, set()])[1].update(fmts)
+    return [(port, card, fmts) for port, (card, fmts) in sorted(cams.items(), key=lambda c: port_key(c[0]))]
+
+
+def find_node(port, want):
+    """Current /dev/videoN of the camera on this USB port that offers want."""
+    for dev, p, fmts, _ in uvc_nodes():
+        if p == port and has_fmt(fmts, want):
+            return dev
+    return None
+
+
+def pick_mode(fmts, prefer_h264=False):
     if "H264" in fmts:
         return "h264"
     if "MJPG" in fmts:
@@ -84,27 +129,106 @@ def x264(fps, kbps):
 
 def pipeline(dev, w, h, fps, mode, kbps):
     caps = f"width={w},height={h},framerate={fps}/1"
-    if dev == "test":
-        src = f"videotestsrc is-live=true pattern=ball ! video/x-raw,format=I420,{caps}"
-        if mode == "encode":
-            return f"{src} ! {x264(fps, kbps)}"
-        return f"{src} ! jpegenc quality=80 ! rtpjpegpay name=pay0 pt=26"
     src = f"v4l2src device={dev} do-timestamp=true"
+    # A queue right after v4l2src, so its thread only collects frames. Without
+    # one it also does all the work downstream and misses camera frames: the
+    # exploreHD's H.264 dropped from 30 to 18.6 fps, and every missing H.264
+    # frame breaks decoding until the next keyframe. H.264 must not drop, so
+    # that queue isn't leaky; the others drop the oldest frame instead of
+    # adding delay when the consumer (or the CPU encoder) falls behind.
+    lossless = "queue"
+    leaky = "queue leaky=downstream max-size-buffers=2 max-size-bytes=0 max-size-time=0"
     if mode == "h264":
-        return (f"{src} ! video/x-h264,{caps} ! h264parse config-interval=-1 "
+        # "headers": CameraFactory strips repeated SPS/PPS here (see strip_repeated_headers)
+        return (f"{src} ! video/x-h264,{caps} ! {lossless} ! h264parse name=headers config-interval=-1 "
+                f"! video/x-h264,stream-format=byte-stream,alignment=au "
                 f"! rtph264pay name=pay0 pt=96 config-interval=-1")
     if mode == "mjpeg":
         # RTP/JPEG carries 4:2:0/4:2:2 only; UVC MJPEG is 4:2:2
-        return f"{src} ! image/jpeg,{caps} ! rtpjpegpay name=pay0 pt=26"
+        return f"{src} ! image/jpeg,{caps} ! {leaky} ! rtpjpegpay name=pay0 pt=26"
     if mode == "transcode":
-        return f"{src} ! image/jpeg,{caps} ! jpegdec ! {x264(fps, kbps)}"
+        return f"{src} ! image/jpeg,{caps} ! {leaky} ! jpegdec ! {x264(fps, kbps)}"
     if mode == "encode":
-        return f"{src} ! video/x-raw,{caps} ! {x264(fps, kbps)}"
+        return f"{src} ! video/x-raw,{caps} ! {leaky} ! {x264(fps, kbps)}"
     raise SystemExit(f"unknown mode {mode}")
 
 
+def nal_units(data):
+    """(offset of start code, NAL type) for each Annex B NAL unit in data."""
+    i = data.find(b"\x00\x00\x01")
+    while 0 <= i < len(data) - 3:
+        yield i, data[i + 3] & 0x1F
+        i = data.find(b"\x00\x00\x01", i + 3)
+
+
+def strip_repeated_headers(pad, info):
+    """Pad probe: drop the SPS/PPS that some cameras (the exploreHD) repeat in
+    front of every frame, keeping them only on keyframes. Browsers' WebRTC
+    H.264 decoders (seen with Firefox) restart on each SPS and then show
+    nothing until the next keyframe: about 1 fps. MSE and RTSP players don't
+    care. Non-keyframes are passed on from their first slice (a sub-buffer,
+    no copy); everything else unchanged."""
+    buf = info.get_buffer()
+    if not buf.has_flags(Gst.BufferFlags.DELTA_UNIT):
+        return Gst.PadProbeReturn.OK
+    head = buf.extract_dup(0, min(buf.get_size(), 512))
+    cut, headers = None, False
+    for off, typ in nal_units(head):
+        if typ in (7, 8):
+            headers = True
+        elif typ in (1, 5):
+            cut = off
+            break
+    peer = pad.get_peer()
+    if not headers or not cut or peer is None:
+        return Gst.PadProbeReturn.OK
+    copy = (Gst.BufferCopyFlags.FLAGS | Gst.BufferCopyFlags.TIMESTAMPS
+            | Gst.BufferCopyFlags.META | Gst.BufferCopyFlags.MEMORY)  # GST_BUFFER_COPY_ALL
+    out = buf.copy_region(copy, cut, buf.get_size() - cut)
+    # copy_region keeps PTS/DTS only for regions starting at offset 0
+    out.pts, out.dts, out.duration = buf.pts, buf.dts, buf.duration
+    peer.chain(out)
+    return Gst.PadProbeReturn.DROP
+
+
+class CameraFactory(GstRtspServer.RTSPMediaFactory):
+    """Builds the camera pipeline when the first viewer connects, using the
+    camera's current /dev/videoN for its USB port (nodes change when a camera
+    re-enumerates). No camera there: the viewer gets 503, and the next one
+    tries again."""
+
+    def __init__(self, name, port, want, w, h, fps, mode, kbps, dev=None):
+        super().__init__()
+        self.name, self.port, self.want, self.dev = name, port, want, dev
+        self.args = (w, h, fps, mode, kbps)
+        self.element = None
+        self.set_shared(True)  # one camera pipeline shared by all viewers
+
+    def do_create_element(self, url):
+        dev = find_node(self.port, self.want) if self.port else self.dev
+        if not dev:
+            print(f"{self.name}: no camera with {self.want} on USB port {self.port} right now", flush=True)
+            return None
+        if dev != self.dev:
+            print(f"{self.name}: USB {self.port} is now {dev}", flush=True)
+            self.dev = dev
+        try:
+            # Keep our own reference while handing it to the server: a Python
+            # vfunc returning an object nothing else holds makes PyGObject add
+            # a reference that is never dropped (one leaked pipeline per
+            # session). Replaced, and so released, at the next session.
+            self.element = Gst.parse_launch(f"( {pipeline(dev, *self.args)} )")
+            parse = self.element.get_by_name("headers")
+            if parse:
+                parse.get_static_pad("src").add_probe(Gst.PadProbeType.BUFFER, strip_repeated_headers)
+            return self.element
+        except GLib.Error as e:
+            print(f"{self.name}: pipeline error: {e.message}", flush=True)
+            return None
+
+
 def parse_spec(spec, size, fps):
-    m = re.fullmatch(r"([\w-]+)=([^:]+)(?::(\d+)x(\d+)(?:@(\d+))?)?(?::(\w+))?", spec)
+    m = re.fullmatch(r"([\w-]+)=(usb:[\d.-]+|[^:]+)(?::(\d+)x(\d+)(?:@(\d+))?)?(?::(\w+))?", spec)
     if not m:
         raise SystemExit(f"bad camera spec {spec!r} (NAME=DEVICE[:WxH[@FPS]][:MODE])")
     name, dev, w, h, f, mode = m.groups()
@@ -160,40 +284,50 @@ def main():
     a = ap.parse_args()
     size = tuple(int(x) for x in a.size.split("x"))
 
+    found = []
+    for _ in range(max(a.wait, 1)):
+        found = cameras()
+        if found or a.cams:
+            break
+        time.sleep(1)
+    by_port = {port: (card, fmts) for port, card, fmts in found}
     if a.cams:
         specs = [parse_spec(s, size, a.fps) for s in a.cams]
     else:
-        found = []
-        for _ in range(max(a.wait, 1)):
-            found = uvc_cameras()
-            if found:
-                break
-            time.sleep(1)
-        specs = [(f"cam{i}", dev, size[0], size[1], a.fps, "auto") for i, (dev, _) in enumerate(found)]
+        specs = [(f"cam{i}", f"usb:{port}", size[0], size[1], a.fps, "auto") for i, (port, _, _) in enumerate(found)]
         if not found:
-            print("no UVC cameras found; serving /test only", flush=True)
+            print("no UVC cameras found: nothing to serve until a restart with cameras attached", flush=True)
 
     Gst.init(None)
     server = GstRtspServer.RTSPServer()
     server.set_address("0.0.0.0")
     server.set_service(str(a.port))
     mounts = server.get_mount_points()
-
-    specs.append(("test", "test", size[0], size[1], a.fps, "mjpeg"))
-    specs.append(("test-h264", "test", size[0], size[1], a.fps, "encode"))
     ips = local_ips()
+    names = []
     for name, dev, w, h, fps, mode in specs:
-        if mode == "auto":
-            mode = pick_mode(dev, a.h264)
-        f = GstRtspServer.RTSPMediaFactory()
-        f.set_launch(f"( {pipeline(dev, w, h, fps, mode, a.kbps)} )")
-        f.set_shared(True)  # one camera pipeline shared by all viewers
-        mounts.add_factory(f"/{name}", f)
-        print(f"rtsp://{ips[0]}:{a.port}/{name:10} {dev}  {w}x{h}@{fps}  {mode}", flush=True)
+        port, fixed = (dev[4:], None) if dev.startswith("usb:") else (usb_port(dev), dev)
+        if port:
+            card, fmts = by_port.get(port, ("?", set()))
+            if fixed:  # a /dev/videoN spec: that node's formats decide auto
+                fmts = next((f for d, _, f, _ in uvc_nodes() if d == fixed), fmts)
+            if mode == "auto":
+                mode = pick_mode(fmts, a.h264)
+            want = WANT.get(mode)
+            if want is None:
+                raise SystemExit(f"unknown mode {mode}")
+            where = f"usb {port} ({card}), now {find_node(port, want) or 'not present'}"
+        else:  # not a USB camera: fixed node
+            if mode == "auto":
+                mode = pick_mode(set(re.findall(r"'(\w+)'", v4l2(dev, "--list-formats"))), a.h264)
+            want, where = WANT.get(mode), dev
+        mounts.add_factory(f"/{name}", CameraFactory(name, port, want, w, h, fps, mode, a.kbps, fixed))
+        names.append(name)
+        print(f"rtsp://{ips[0]}:{a.port}/{name:10} {where}  {w}x{h}@{fps}  {mode}", flush=True)
 
     if server.attach(None) == 0:
         raise SystemExit(f"cannot listen on port {a.port}")
-    web = start_web(a.web, a.port, [s[0] for s in specs], a.web_config) if a.web else None
+    web = start_web(a.web, a.port, names, a.web_config) if a.web else None
     if web:
         print(f"browser: http://{ips[0]}:{a.web}/", flush=True)
     status = None

@@ -355,10 +355,12 @@ def check_usb(r, dev):
 
 
 # ------------------------------------------------------------- cameras ----
-def formats_summary(dev):
+def best_formats(dev):
+    """{fourcc: (key, 'WxH@fps')}: each format's largest size at its best fps.
+    None if v4l2-ctl isn't available."""
     out = run("v4l2-ctl", "-d", dev, "--list-formats-ext")
     if not out:
-        return "formats unknown (v4l2-ctl missing?)"
+        return None
     best, fmt, size = {}, None, None
     for line in out.splitlines():
         m = re.search(r"'(\w+)'", line)
@@ -374,24 +376,43 @@ def formats_summary(dev):
             key = (size[0] * size[1], float(m.group(1)))
             if fmt not in best or key > best[fmt][0]:
                 best[fmt] = (key, f"{size[0]}x{size[1]}@{float(m.group(1)):g}")
-    return ", ".join(f"{f} {v[1]}" for f, v in best.items()) or "no capture formats"
+    return best
+
+
+FMT_ORDER = {"H264": 0, "HEVC": 1, "MJPG": 2}
 
 
 def check_cameras(r, devices):
+    """One row per USB camera, numbered in USB port order like rov-stream.py's
+    cam0, cam1, ... Formats come from all of its capture nodes: some cameras
+    (e.g. the exploreHD) put H.264 on a second node."""
     by_path = {os.path.realpath(d["path"]): d for d in devices}
-    cams = []
+    cams = {}
     for v in sorted(glob.glob(SYS + "/class/video4linux/video*"), key=lambda x: int(re.sub(r"\D", "", x))):
         iface = os.path.realpath(v + "/device")
-        if os.path.basename(os.path.realpath(iface + "/driver")) != "uvcvideo" or rd(v + "/index") != "0":
+        if os.path.basename(os.path.realpath(iface + "/driver")) != "uvcvideo":
             continue
-        cams.append((v, by_path.get(os.path.dirname(iface))))
+        cams.setdefault(os.path.dirname(iface), []).append(v)
     if not cams:
         r.add("Cameras", "cameras", INFO, "no UVC cameras attached")
-    for i, (v, usb) in enumerate(cams):
-        node = "/dev/" + os.path.basename(v)
+    port_key = lambda p: [int(x) for x in re.findall(r"\d+", os.path.basename(p))]
+    for i, path in enumerate(sorted(cams, key=port_key)):
+        usb, nodes, fmts, unknown = by_path.get(path), [], {}, False
+        for v in cams[path]:
+            best = best_formats("/dev/" + os.path.basename(v))
+            if best is None:
+                unknown = True
+            elif best:  # capture node (metadata nodes have no formats)
+                nodes.append("/dev/" + os.path.basename(v))
+                for f, val in best.items():
+                    fmts.setdefault(f, val)
         where = f"port {usb['port']} {usb['speed']}M" if usb else "not behind this hub"
         st = WARN if usb and usb["speed"] in ("12", "1.5") else OK
-        r.add("Cameras", f"cam{i} {node}", st, f"{rd(v + '/name')} | {where} | {formats_summary(node)}")
+        summary = ", ".join(f"{f} {v[1]}" for f, v in sorted(fmts.items(), key=lambda x: FMT_ORDER.get(x[0], 9)))
+        if not summary:
+            summary = "formats unknown (v4l2-ctl missing?)" if unknown else "no capture formats"
+        name = rd(cams[path][0] + "/name")
+        r.add("Cameras", f"cam{i}", st, f"{name} | {where} | {summary} | {' '.join(nodes) or '-'}")
 
 
 # ---------------------------------------------------------- kernel log ----
@@ -551,17 +572,20 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>ROV hub status</title>
 <style>
 :root{color-scheme:light dark;--ok:#2e9d4f;--warn:#c98a00;--fail:#d93a3a;--info:#2f7fc1;--skip:#888}
-body{font:14px/1.4 system-ui,sans-serif;margin:16px;max-width:1100px}
+body{font:14px/1.4 system-ui,sans-serif;margin:16px;font-variant-numeric:tabular-nums}
 h1{font-size:18px;margin:0 0 4px} .sub{opacity:.7;margin-bottom:12px} a{color:var(--info)}
-table{border-collapse:collapse;width:100%;margin-bottom:14px} td{padding:3px 8px;vertical-align:top;border-bottom:1px solid #8883}
+table{border-collapse:collapse;width:100%;margin-bottom:14px;table-layout:fixed}
+td{padding:3px 8px;vertical-align:top;border-bottom:1px solid #8883;overflow-wrap:anywhere}
+col.g{width:90px} col.s{width:62px} col.n{width:200px}
 td.g{font-weight:600;white-space:nowrap} .b{display:inline-block;min-width:42px;text-align:center;border-radius:4px;color:#fff;font-weight:600;font-size:12px}
 .OK{background:var(--ok)}.WARN{background:var(--warn)}.FAIL{background:var(--fail)}.INFO{background:var(--info)}.SKIP{background:var(--skip)}
 pre{background:#8881;padding:8px;overflow:auto;font-size:12px} #overall{font-size:15px;padding:2px 8px}
+#piup,#srvup{display:inline-block;min-width:12ch}
 </style></head><body>
 <h1>ROV hub status <span id="overall" class="b">…</span></h1>
 <div class="sub"><span id="time"></span> · Pi up <b id="piup">…</b> · camera server <b id="srvup">…</b> · refreshes every 2 s ·
 <a id="video" href="#">video (browser)</a> · RTSP <code id="rtsp"></code></div>
-<table id="checks"></table>
+<table><colgroup><col class="g"><col class="s"><col class="n"><col></colgroup><tbody id="checks"></tbody></table>
 <h3>USB tree</h3><pre id="tree"></pre>
 <h3>Recent kernel events</h3><pre id="events"></pre>
 <script>
