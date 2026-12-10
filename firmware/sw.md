@@ -66,6 +66,7 @@ What's on the boot partition:
 | `rov-usb/sshd_config.d/root-password.conf` | `PermitRootLogin yes`, so root can log in over SSH with its password (left out with `SSH_ROOT_PASSWORD=0`) |
 | `rov-usb/rov-stream.py` (+ `.initd`) | Camera server: RTSP + web browser ([§6](#6-low-latency-camera-stream)) |
 | `rov-usb/rov-check.py` | Health check, live monitor and status page ([§7](#7-health-check-and-monitoring)) |
+| `rov-usb/kmod/<kernel>/uvcvideo.ko` (+ `rov-uvc.initd`) | Camera driver with the USB bandwidth cap, built for the image's kernel ([§5](#usb-bandwidth-cap-until-the-board-respin)) |
 | `rov-usb/setup-data.sh` | Creates/mounts the ext4 data partition ([§4](#4-data-partition)) |
 | `rov-usb/upd-status.sh` | Hub controller status ([fw.md](fw.md)) |
 
@@ -351,6 +352,56 @@ echo 'options uvcvideo quirks=128' > /etc/modprobe.d/uvcvideo.conf
 modprobe -r uvcvideo && modprobe uvcvideo && lbu commit mmcblk0p1
 ```
 
+### USB bandwidth cap (until the board respin)
+
+**The limit:** the uPD720201 schedules all four of its USB 2.0 ports against
+**one** shared periodic budget: 80% of a single 480 Mbit/s bus. You can see it
+in `/sys/kernel/debug/usb/xhci/0001:01:00.0/port_bandwidth/HS_BW` (mount
+debugfs first): every USB 2.0 port (xHCI ports 5–8) reports the same free
+figure, even with nothing plugged in. UVC cameras reserve their slot when they
+start streaming, and they ask for far more than they use. The exploreHD asks
+for 1600 B per 125 µs microframe for H.264, which is 12.8 MB/s, but sends
+about 1.3 MB/s. The Innomaker asks for 2400 B in every MJPEG mode. With the
+stock driver, only two cameras fit, and a third fails with
+`Not enough bandwidth for altsetting N`.
+
+**The workaround:** the image ships `uvcvideo` with a small patch
+(`tools/uvc-bwcap/patch_uvc.py`). It adds two parameters that cap the slot a
+stream may reserve. The driver then picks the smallest altsetting that covers
+the cap:
+
+| Parameter (`/etc/conf.d/rov-uvc`) | Default | Applies to |
+|---|---|---|
+| `UVC_BANDWIDTH_CAP_H264` | 800 | H.264 streams (exploreHD) |
+| `UVC_BANDWIDTH_CAP` | 0 (off) | every other format (MJPEG, YUYV) |
+
+exploreHD H.264, both cameras at once:
+
+| Cap | 720p / 1080p @30 |
+|---|---|
+| 800 B (alt 3) | full 30 fps, no damaged frames from the cap: ~13.4% of the microframe each, including overhead. **5 exploreHDs fit**: with five streaming, 13% is left, just short of a sixth |
+| 256 B (alt 2) | about 20–25 fps: the camera skips frames it can't send in time |
+| 128 B (alt 1) | about 11 fps |
+
+With the default caps, two exploreHDs plus the Innomaker stream together at
+full rate, with 13% of the budget left.
+
+- **Boot:** the `rov-uvc` service loads the patched module before
+  `rov-stream` starts, but only if the kit has one built for the running
+  kernel (`rov-usb/kmod/$(uname -r)/`). Otherwise the stock driver stays.
+- **Status:** `rov-check.py` shows *bandwidth cap* (OK = patched driver active).
+- **Changing the caps:** edit `/etc/conf.d/rov-uvc`, then
+  `rc-service rov-uvc restart` (the caps are live, with no driver reload) and
+  `rc-service rov-stream restart`. Save with `lbu commit mmcblk0p1`.
+- **The build:** `tools/build-sdcard-image.sh` builds the module for the
+  image's own kernel with `tools/uvc-bwcap/build.sh`. That prepares the
+  matching Alpine kernel tree in the Docker volume `rov-kbuild` (about 10 min
+  the first time), and checks the result against the stock module's version
+  string and symbol checksums. `UVC_BWCAP=0` skips it. An Alpine kernel
+  update needs a rebuilt image or kit; until then the stock driver loads.
+- **Caution:** a cap below what a camera really sends loses frames. Check
+  new camera models first, with `rov-check` and the frame rate.
+
 ## 6. Low-latency camera stream
 
 The Pi runs a **camera server**, and viewers connect to it whenever they
@@ -358,6 +409,7 @@ like. Nothing on the Pi needs to know the topside's address.
 
 | Viewer | URL |
 |---|---|
+| Any web browser, all cameras | `http://<pi>:8080/multiview`: every camera in one grid ([Viewing](#viewing)) |
 | Any web browser | `http://<pi>:1984/`: lists the cameras; click **stream** |
 | VLC, ffplay, GStreamer, QGroundControl | `rtsp://<pi>:8554/cam0`, `cam1`, … |
 | Health/status page | `http://<pi>:8080/` ([§7](#7-health-check-and-monitoring)) |
@@ -495,6 +547,36 @@ OpenRC's `supervise-daemon` restarts it if it ever exits. The log is in
 `/var/log/rov-stream.log`.
 
 ### Viewing
+
+**All cameras at once:** `http://<pi>:8080/multiview` (also linked as *all
+cameras* on the status page). It's a grid sized to the number of cameras,
+each tile labelled with its name, model and USB port:
+- **Enlarge one:** click a tile, or press its number (1–9). Click again or
+  press `Esc` for the grid. `F` toggles fullscreen.
+- **Players:** each tile is go2rtc's own player (WebRTC for H.264, MJPEG for
+  MJPEG cameras), so it behaves like the single-camera page.
+- **Staggered start:** the tiles start 1 s apart. The player opens MSE and
+  WebRTC in parallel and switches to WebRTC once it delivers video. When
+  every tile connected at once, one random tile sometimes stayed on the
+  buffered MSE stream, with extra latency. To pin one mode for every tile
+  instead, use `multiview?mode=webrtc` (or `mse`, `mjpeg`).
+- **Reload:** each tile has a ↻ button (or Shift + its number) that restarts
+  just that player, for a stream that didn't load. **reload all** restarts
+  them all, staggered.
+- **Exposure:** each tile's button shows the camera's mode (*auto*, or
+  *33 ms*) and toggles it. The bar has **33 ms exposure (all)** and **auto
+  exposure (all)**. 33 ms is manual exposure at the longest time that keeps
+  30 fps (`exposure_time_absolute=330`), which brightened the exploreHD from
+  38/255 to 112 under ceiling lights. It sets the camera itself, so every
+  viewer sees it. It resets to the camera's default when the camera
+  re-enumerates (replug, controller recovery) and on reboot. Behind it is
+  `POST /api/exposure?cam=cam0|all&mode=manual|auto` (no authentication, like
+  the rest of the status page).
+- **Updates:** the grid follows the cameras `rov-stream` serves, checking every
+  10 s, and needs go2rtc (`--web`, default 1984).
+- **Load:** every tile streams all the time, so the grid pulls every camera
+  over the network at once (about 10 Mbit/s per exploreHD in H.264; see the
+  tether note in `PLANS.md`).
 
 **Browser:** open `http://<pi>:1984/`, then click **stream** next to a
 camera. To go straight to one camera, use
@@ -646,6 +728,7 @@ is cheap insurance.
 | `fio` | USB storage throughput through the hub, e.g. `fio --name=r --filename=/dev/sda --rw=read --bs=1M --size=2G --direct=1 --readonly` (read-only, safe) |
 | `htop`, `btop` | CPU load per process. `encode`-mode cameras use the CPU; passthrough ones barely do |
 | `stress-ng` | Heat and power load: `stress-ng --cpu 4 --timeout 30m --metrics-brief`. Run it alongside `rov-check --watch` to see whether the 5 V input sags or the Pi throttles under full load |
+| `bigclock` | A large, smooth clock (time, date, weekday and timezone) centred in the terminal, scaled to its size. `--utc`, `--no-date` (bigger), `--ascii`; Ctrl-C quits. Installed as `/usr/local/bin/bigclock` by `install-alpine.sh` (saved with `lbu`). The Pi's clock comes from the network, since it has no battery-backed RTC by default |
 
 ## 8. PCIe link stability (manual)
 

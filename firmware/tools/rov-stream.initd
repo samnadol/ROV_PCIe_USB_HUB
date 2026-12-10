@@ -19,5 +19,5 @@ error_log="/var/log/rov-stream.log"
 
 depend() {
 	use net
-	after localmount modules
+	after localmount modules rov-uvc
 }

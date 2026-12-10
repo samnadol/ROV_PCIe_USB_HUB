@@ -6,6 +6,7 @@ Serves every UVC camera at
     http://<pi>:1984/          any web browser (via go2rtc: WebRTC/MSE for
                                H.264, MJPEG for MJPEG cameras)
     http://<pi>:8080/          hub/link/USB/camera health page (rov-check.py)
+    http://<pi>:8080/multiview every camera in one grid
 Viewers connect whenever they like; each camera is opened once and shared
 by all viewers.
 
@@ -35,6 +36,7 @@ x264 for every frame): check the load with top before adding cameras.
 """
 import argparse
 import glob
+import json
 import os
 import re
 import shutil
@@ -58,6 +60,7 @@ def v4l2(dev, *args):
         return ""
 
 
+CAMERAS_JSON = "/tmp/rov-stream-cameras.json"
 COMPRESSED = {"H264", "HEVC", "MJPG", "JPEG", "MPEG", "MPG4"}
 WANT = {"h264": "H264", "mjpeg": "MJPG", "transcode": "MJPG", "encode": "raw"}
 
@@ -304,7 +307,7 @@ def main():
     server.set_service(str(a.port))
     mounts = server.get_mount_points()
     ips = local_ips()
-    names = []
+    names, published = [], []
     for name, dev, w, h, fps, mode in specs:
         port, fixed = (dev[4:], None) if dev.startswith("usb:") else (usb_port(dev), dev)
         if port:
@@ -323,7 +326,17 @@ def main():
             want, where = WANT.get(mode), dev
         mounts.add_factory(f"/{name}", CameraFactory(name, port, want, w, h, fps, mode, a.kbps, fixed))
         names.append(name)
+        published.append({"name": name, "usb_port": port, "mode": mode,
+                          "codec": "MJPEG" if mode == "mjpeg" else "H264", "size": f"{w}x{h}@{fps}"})
         print(f"rtsp://{ips[0]}:{a.port}/{name:10} {where}  {w}x{h}@{fps}  {mode}", flush=True)
+
+    # what each stream carries, for the status page's /multiview (rov-check.py)
+    try:
+        with open(CAMERAS_JSON + ".new", "w") as fh:
+            json.dump(published, fh)
+        os.replace(CAMERAS_JSON + ".new", CAMERAS_JSON)
+    except OSError as e:
+        print(f"cannot write {CAMERAS_JSON}: {e}", flush=True)
 
     if server.attach(None) == 0:
         raise SystemExit(f"cannot listen on port {a.port}")
@@ -333,8 +346,10 @@ def main():
     status = None
     check = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rov-check.py")
     if a.status and os.path.exists(check):
-        status = subprocess.Popen([sys.executable, check, "--serve", str(a.status)])
+        status = subprocess.Popen([sys.executable, check, "--serve", str(a.status), "--web-port", str(a.web)])
         print(f"status:  http://{ips[0]}:{a.status}/", flush=True)
+        if a.web:
+            print(f"all cameras: http://{ips[0]}:{a.status}/multiview", flush=True)
     loop = GLib.MainLoop()
     try:  # GLib >= 2.84
         gi.require_version("GLibUnix", "2.0")

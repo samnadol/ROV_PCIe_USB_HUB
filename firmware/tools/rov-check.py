@@ -22,6 +22,8 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SYS = "/sys"
@@ -467,6 +469,20 @@ def listening_ports():
     return ports
 
 
+def check_uvc_cap(r):
+    p = "/sys/module/uvcvideo/parameters/"
+    if not os.path.exists(p + "trace"):
+        return  # uvcvideo not loaded
+    if not os.path.exists(p + "bandwidth_cap_h264"):
+        r.add("Cameras", "bandwidth cap", INFO,
+              "stock uvcvideo: cameras reserve what they ask for (rov-uvc service not active)")
+        return
+    h264, other = rd(p + "bandwidth_cap_h264"), rd(p + "bandwidth_cap")
+    fmt = lambda v: f"{v} B" if v not in ("", "0") else "off"
+    r.add("Cameras", "bandwidth cap", OK, f"patched uvcvideo: H.264 {fmt(h264)}, other formats {fmt(other)} "
+          "per microframe (/etc/conf.d/rov-uvc)")
+
+
 def check_services(r):
     ports = listening_ports()
     for port, what in ((8554, "RTSP video"), (1984, "browser video"), (8080, "status page")):
@@ -488,6 +504,7 @@ def build_report():
         check_firmware(r, dev)
         devices += check_usb(r, dev)
     check_cameras(r, devices)
+    check_uvc_cap(r)
     check_klog(r, kernel_lines())
     check_power(r)
     check_services(r)
@@ -584,7 +601,7 @@ pre{background:#8881;padding:8px;overflow:auto;font-size:12px} #overall{font-siz
 </style></head><body>
 <h1>ROV hub status <span id="overall" class="b">…</span></h1>
 <div class="sub"><span id="time"></span> · Pi up <b id="piup">…</b> · camera server <b id="srvup">…</b> · refreshes every 2 s ·
-<a id="video" href="#">video (browser)</a> · RTSP <code id="rtsp"></code></div>
+<a href="/multiview">all cameras</a> · <a id="video" href="#">video (browser)</a> · RTSP <code id="rtsp"></code></div>
 <table><colgroup><col class="g"><col class="s"><col class="n"><col></colgroup><tbody id="checks"></tbody></table>
 <h3>USB tree</h3><pre id="tree"></pre>
 <h3>Recent kernel events</h3><pre id="events"></pre>
@@ -607,12 +624,248 @@ tick(); setInterval(tick,2000);
 </script></body></html>"""
 
 
-def serve(port):
+MULTIVIEW = """<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ROV cameras</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#ccc;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+#bar{position:fixed;top:0;left:0;right:0;height:28px;display:flex;align-items:center;gap:14px;padding:0 10px;background:#151515;z-index:3}
+#bar a{color:#6ab0e0}#bar .h{opacity:.6}
+#grid{position:absolute;top:28px;left:0;right:0;bottom:0;display:grid;gap:2px;background:#222}
+.tile{position:relative;background:#000;min-width:0;min-height:0;cursor:zoom-in;overflow:hidden}
+.tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.label{position:absolute;left:6px;top:6px;z-index:2;background:#000b;padding:2px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.label b{color:#fff}
+.rl{position:absolute;right:6px;top:6px;z-index:2;background:#000b;color:#fff;border:0;border-radius:4px;
+padding:1px 8px;font-size:15px;cursor:pointer}.rl:hover{background:#444}
+#bar button{background:none;border:0;color:#6ab0e0;cursor:pointer;font:inherit;padding:0}
+.ex{position:absolute;right:40px;top:6px;z-index:2;background:#000b;color:#fff;border:0;border-radius:4px;
+padding:2px 8px;font-size:12px;cursor:pointer}.ex:hover{background:#444}.ex.on{background:#b07a00}
+#grid.focus .tile{display:none}#grid.focus .tile.sel{display:block;grid-column:1/-1;grid-row:1/-1;cursor:zoom-out}
+#msg{padding:24px}
+</style></head><body>
+<div id="bar"><b>ROV cameras</b><span class="h">click or 1&ndash;9: enlarge &middot; Esc: grid &middot;
+&#8635; or Shift+1&ndash;9: reload one &middot; F: fullscreen</span>
+<span style="flex:1"></span><button id="expall">33 ms exposure (all)</button><button id="autoall">auto exposure (all)</button>
+<button id="reloadall">reload all</button><a href="/">status page</a></div>
+<div id="grid"></div>
+<script>
+const grid = document.getElementById('grid');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let names = [], sel = null;
+const force = new URLSearchParams(location.search).get('mode');
+const STAGGER_MS = 1000;   // between starting one tile's player and the next
+let timers = [];
+function layout() {   // columns that give the largest 16:9 tiles
+  const n = Math.max(names.length, 1), w = innerWidth, h = innerHeight - 28;
+  let best = 1, area = 0;
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n / c), tw = w / c, th = h / r;
+    const a = Math.min(tw, th * 16 / 9) * Math.min(th, tw * 9 / 16);
+    if (a > area) { area = a; best = c; }
+  }
+  grid.style.gridTemplateColumns = `repeat(${best},1fr)`;
+  grid.style.gridTemplateRows = `repeat(${Math.ceil(n / best)},1fr)`;
+}
+function reload(tile) {   // restart one tile's player (new WebRTC/MSE session)
+  const f = tile && tile.querySelector('iframe');
+  if (!f || !f.dataset.url) return;
+  f.src = 'about:blank';
+  setTimeout(() => { f.src = f.dataset.url; }, 300);
+}
+document.getElementById('reloadall').onclick = () =>
+  [...grid.querySelectorAll('.tile')].forEach((t, i) => setTimeout(() => reload(t), i * STAGGER_MS));
+function setFocus(name) {
+  sel = name;
+  grid.classList.toggle('focus', !!name);
+  for (const t of grid.children) t.classList.toggle('sel', t.dataset.name === name);
+}
+function build(r) {
+  names = r.cameras.map(c => c.name);
+  timers.forEach(clearTimeout); timers = [];
+  grid.innerHTML = '';
+  if (!r.web_port) { grid.innerHTML = '<p id="msg">Browser video is off (rov-stream --web 0).</p>'; return; }
+  if (!names.length) { grid.innerHTML = '<p id="msg">No cameras: is rov-stream running? (retrying)</p>'; return; }
+  r.cameras.forEach((c, i) => {
+    const t = document.createElement('div');
+    t.className = 'tile'; t.dataset.name = c.name;
+    const f = document.createElement('iframe');
+    // Start the players one after another: go2rtc's player opens MSE and
+    // WebRTC in parallel and switches to WebRTC once it delivers video. With
+    // every tile connecting at once, one tile sometimes stayed on the
+    // buffered MSE stream (extra latency). ?mode=webrtc (or mse, mjpeg) on
+    // this page pins one mode for every tile instead.
+    const url = `http://${location.hostname}:${r.web_port}/stream.html?src=${encodeURIComponent(c.name)}`
+              + (force ? `&mode=${encodeURIComponent(force)}` : '');
+    f.dataset.url = url;
+    timers.push(setTimeout(() => { f.src = url; }, i * STAGGER_MS));
+    const b = document.createElement('button');
+    b.className = 'rl'; b.title = `reload ${c.name}`; b.innerHTML = '&#8635;';
+    b.onclick = e => { e.stopPropagation(); reload(t); };
+    f.allow = 'autoplay; fullscreen';
+    const l = document.createElement('div');
+    l.className = 'label';
+    l.innerHTML = `<b>${i < 9 ? i + 1 + ' &middot; ' : ''}${esc(c.name)}</b> ${esc(c.info || '')}`
+                + (c.codec ? ` <span style="opacity:.6">${esc(c.codec)}</span>` : '');
+    const x = document.createElement('button');
+    x.className = 'ex'; x.dataset.cam = c.name;
+    x.onclick = e => { e.stopPropagation(); exposure(c.name, x.classList.contains('on') ? 'auto' : 'manual'); };
+    t.append(f, l, b, x);
+    t.onclick = () => setFocus(sel === c.name ? null : c.name);
+    grid.append(t);
+  });
+  setFocus(names.includes(sel) ? sel : null);
+  layout();
+  showExposure(r);
+}
+function showExposure(r) {   // per-tile exposure button: current mode, click toggles
+  for (const c of r.cameras) {
+    const x = grid.querySelector(`.ex[data-cam="${c.name}"]`);
+    if (!x) continue;
+    const e = c.exposure;
+    x.style.display = e ? '' : 'none';
+    if (!e) continue;
+    x.classList.toggle('on', e.manual);
+    x.textContent = e.manual ? `${e.ms} ms` : 'auto';
+    x.title = e.manual ? 'manual exposure: click for auto' : `auto exposure: click for ${r.exposure_ms} ms`;
+  }
+}
+async function exposure(cam, mode) {
+  try {
+    await fetch(`/api/exposure?cam=${encodeURIComponent(cam)}&mode=${mode}`, {method: 'POST'});
+    showExposure(await (await fetch('/api/cameras')).json());   // buttons only: streams keep running
+  } catch (e) {}
+}
+document.getElementById('expall').onclick = () => exposure('all', 'manual');
+document.getElementById('autoall').onclick = () => exposure('all', 'auto');
+let last = '';
+async function refresh() {
+  try {
+    const r = await (await fetch('/api/cameras')).json();
+    const key = JSON.stringify([r.web_port, r.cameras.map(c => c.name)]);
+    if (key !== last) { last = key; build(r); } else showExposure(r);
+  } catch (e) { /* status server restarting: keep what is shown */ }
+}
+addEventListener('resize', layout);
+addEventListener('keydown', e => {
+  const digit = /^Digit([1-9])$/.exec(e.code);
+  if (digit && e.shiftKey) { reload(grid.querySelectorAll('.tile')[digit[1] - 1]); return; }
+  if (e.key === 'Escape') setFocus(null);
+  else if (e.key === 'f' || e.key === 'F') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  } else if (/^[1-9]$/.test(e.key) && names[e.key - 1]) setFocus(names[e.key - 1]);
+});
+refresh(); setInterval(refresh, 10000);
+</script></body></html>"""
+
+
+# Manual exposure for the multiview's exposure buttons: 33 ms, the longest
+# that keeps 30 fps (exposure_time_absolute is in 100 us units). It brightened
+# the exploreHD from an average of 38/255 to 112 under ceiling lights, where
+# auto exposure metered for the lights. Auto = the camera's default mode (3).
+EXPOSURE_MANUAL = 330
+EXPOSURE_AUTO_MODE = 3
+
+
+def camera_node(usb_port):
+    """A capture node of the camera on this USB port (any one: exposure is a
+    camera control, shared by all its nodes)."""
+    for v in sorted(glob.glob(SYS + "/class/video4linux/video*"), key=lambda x: int(re.sub(r"\D", "", x))):
+        if os.path.basename(os.path.dirname(os.path.realpath(v + "/device"))) == usb_port:
+            dev = "/dev/" + os.path.basename(v)
+            if re.search(r"'\w+'", run("v4l2-ctl", "-d", dev, "--list-formats") or ""):
+                return dev
+    return None
+
+
+def exposure_state(dev):
+    out = run("v4l2-ctl", "-d", dev, "-C", "auto_exposure,exposure_time_absolute") or ""
+    mode = re.search(r"auto_exposure: (\d+)", out)
+    t = re.search(r"exposure_time_absolute: (\d+)", out)
+    if not mode:
+        return None
+    return {"manual": mode.group(1) == "1", "ms": int(t.group(1)) / 10 if t else None}
+
+
+def set_exposure(dev, manual):
+    ctrl = (f"auto_exposure=1,exposure_time_absolute={EXPOSURE_MANUAL}" if manual
+            else f"auto_exposure={EXPOSURE_AUTO_MODE}")
+    return run("v4l2-ctl", "-d", dev, "-c", ctrl) is not None
+
+
+def published_cameras():
+    try:
+        with open("/tmp/rov-stream-cameras.json") as fh:   # written by rov-stream.py
+            return {c["name"]: c for c in json.load(fh)}
+    except (OSError, ValueError):
+        return {}
+
+
+def camera_list(web_port):
+    """Streams go2rtc serves (named by rov-stream.py), with a short label
+    from the camera check (model and USB port) and the codec rov-stream.py
+    publishes for each."""
+    info = {}
+    for c in build_report().checks:
+        if c["group"] == "Cameras" and re.fullmatch(r"cam\d+", c["name"]):
+            parts = [p.strip() for p in c["detail"].split("|")]
+            model = parts[0].split(":")[0]
+            port = re.search(r"port (\S+)", c["detail"])
+            info[c["name"]] = model + (f" (USB {port.group(1)})" if port else "")
+    names = []
+    if web_port:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{web_port}/api/streams", timeout=2) as r:
+                names = sorted(json.load(r), key=lambda n: [int(x) if x.isdigit() else x
+                                                          for x in re.split(r"(\d+)", n)])
+        except (OSError, ValueError):
+            names = sorted(info)
+    pub = published_cameras()
+    cams = []
+    for n in names:
+        p = pub.get(n, {})
+        dev = camera_node(p["usb_port"]) if p.get("usb_port") else None
+        cams.append({"name": n, "info": info.get(n, ""), "codec": p.get("codec", ""),
+                     "exposure": exposure_state(dev) if dev else None})
+    return {"web_port": web_port, "exposure_ms": EXPOSURE_MANUAL / 10, "cameras": cams}
+
+
+def exposure_request(query):
+    """POST /api/exposure?cam=cam0|all&mode=manual|auto"""
+    q = urllib.parse.parse_qs(query)
+    cam, mode = q.get("cam", [""])[0], q.get("mode", [""])[0]
+    if mode not in ("manual", "auto"):
+        return 400, {"error": "mode must be manual or auto"}
+    pub = published_cameras()
+    names = sorted(pub) if cam == "all" else [cam]
+    done = {}
+    for n in names:
+        dev = camera_node(pub[n]["usb_port"]) if pub.get(n, {}).get("usb_port") else None
+        done[n] = bool(dev) and set_exposure(dev, mode == "manual")
+    return (200 if done and all(done.values()) else 404 if not done or not any(done.values()) else 207), {"set": done}
+
+
+def serve(port, web_port=1984):
     lock, cache = threading.Lock(), {"t": 0, "body": b""}
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
+
+        def reply(self, code, body, ctype):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            path, _, query = self.path.partition("?")
+            if path != "/api/exposure":
+                self.send_error(404)
+                return
+            code, res = exposure_request(query)
+            self.reply(code, json.dumps(res).encode(), "application/json")
 
         def do_GET(self):
             if self.path.startswith("/api/status"):
@@ -623,6 +876,10 @@ def serve(port):
                     body, ctype = cache["body"], "application/json"
             elif self.path in ("/", "/index.html"):
                 body, ctype = PAGE.encode(), "text/html; charset=utf-8"
+            elif self.path.split("?")[0] in ("/multiview", "/multiview/"):
+                body, ctype = MULTIVIEW.encode(), "text/html; charset=utf-8"
+            elif self.path.startswith("/api/cameras"):
+                body, ctype = json.dumps(camera_list(web_port)).encode(), "application/json"
             else:
                 self.send_error(404)
                 return
@@ -653,13 +910,15 @@ def main():
     ap.add_argument("--log", help="with --watch: also append changes to this file")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--serve", type=int, metavar="PORT")
+    ap.add_argument("--web-port", type=int, default=1984,
+                    help="with --serve: go2rtc port for the /multiview camera grid (0 = none)")
     ap.add_argument("--no-color", action="store_true")
     a = ap.parse_args()
     color = sys.stdout.isatty() and not a.no_color
     if os.geteuid() != 0:
         print("warning: not root; register and kernel-log checks will be skipped", file=sys.stderr)
     if a.serve:
-        serve(a.serve)
+        serve(a.serve, a.web_port)
     elif a.watch:
         try:
             watch(a.watch, a.log, color)

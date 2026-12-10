@@ -23,6 +23,9 @@
 #       first-boot defaults written to rov.conf
 #   FIRSTBOOT=0
 #       no starter overlay or rov.conf: set up by hand with setup-rov.sh
+#   UVC_BWCAP=0
+#       skip building uvcvideo with the bandwidth-cap patch (tools/uvc-bwcap;
+#       first build ~10 min, cached in the Docker volume rov-kbuild)
 #
 # Needs Docker and internet on the build machine. Output:
 #   <out-dir>/rov-alpine-rpi-<ver>.img.xz  (+ .sha256)
@@ -87,6 +90,12 @@ if ! grep -q pcie_aspm= "$STAGE/cmdline.txt"; then
 	mv "$STAGE/cmdline.txt.new" "$STAGE/cmdline.txt"
 fi
 cat "$STAGE/cmdline.txt"
+
+# uvcvideo with the bandwidth-cap patch, for exactly this image's kernel
+if [ "${UVC_BWCAP:-1}" = 1 ]; then
+	"$HERE/uvc-bwcap/build.sh" "$STAGE" "$STAGE/rov-usb/kmod"
+	(cd "$STAGE/rov-usb" && for f in kmod/*/uvcvideo.ko; do sha "$f"; done >> SHA256SUMS)
+fi
 
 # --- 2b. first boot: rov.conf + starter overlay ----------------------------
 if [ "$FIRSTBOOT" = 1 ]; then

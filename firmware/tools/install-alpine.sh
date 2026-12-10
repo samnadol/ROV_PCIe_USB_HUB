@@ -71,13 +71,48 @@ lbu include /etc/init.d/rov-usb-watchdog
 rc-update add rov-usb-watchdog default >/dev/null
 rc-service rov-usb-watchdog restart
 
+# uvcvideo with the bandwidth-cap patch (tools/uvc-bwcap), until the board
+# has a USB controller per camera pair. Only if the kit has a module built for
+# this kernel; otherwise the stock driver stays. Settings: /etc/conf.d/rov-uvc.
+if [ -d "$HERE/kmod" ]; then
+	install -m 755 "$HERE/rov-uvc.initd" /etc/init.d/rov-uvc
+	lbu include /etc/init.d/rov-uvc
+	if [ ! -f /etc/conf.d/rov-uvc ]; then
+		cat > /etc/conf.d/rov-uvc <<'CONF'
+# uvcvideo bandwidth caps, bytes per 125 us USB microframe (0 = as the camera
+# requests). exploreHD H.264 runs a full 30 fps at 800 (it asks for 1600).
+UVC_BANDWIDTH_CAP_H264=800
+UVC_BANDWIDTH_CAP=0
+CONF
+		[ "$HERE" = /media/mmcblk0p1/rov-usb ] || echo "ROV_USB_DIR=$HERE" >> /etc/conf.d/rov-uvc
+	fi
+	rc-update add rov-uvc default >/dev/null
+	if [ ! -f "$HERE/kmod/$(uname -r)/uvcvideo.ko" ]; then
+		echo "rov-uvc: no patched uvcvideo for kernel $(uname -r) in the kit (stock driver stays)"
+	elif rc-service -q rov-stream status 2>/dev/null; then
+		echo "rov-uvc: loads at next boot (or: rc-service rov-stream stop; rc-service rov-uvc start; rc-service rov-stream start)"
+	else
+		rc-service rov-uvc start
+	fi
+fi
+
 modprobe xhci-pci-renesas 2>/dev/null || true
+
+# bigclock: large date and time in the middle of the terminal. /usr/local is
+# outside /etc, so lbu needs to be told to save the command.
+if [ -f "$HERE/bigclock.py" ]; then
+	mkdir -p /usr/local/bin
+	printf '#!/bin/sh\nexec python3 %s/bigclock.py "$@"\n' "$HERE" > /usr/local/bin/bigclock
+	chmod 755 /usr/local/bin/bigclock
+	lbu include /usr/local/bin/bigclock
+fi
 
 echo
 echo "Installed: $PKGS"
 echo "Loader:    $HERE/bin/$(uname -m)/upd72020x-load"
 echo "Status:    sh $HERE/upd-status.sh"
 echo "Watchdog:  rov-usb-watchdog service (log /var/log/rov-usb-watchdog.log)"
+[ -d "$HERE/kmod" ] && echo "uvcvideo:  rov-uvc service, bandwidth caps in /etc/conf.d/rov-uvc"
 NKEYS=$(grep -c . /root/.ssh/authorized_keys 2>/dev/null || true)
 if [ -f /etc/ssh/sshd_config.d/root-password.conf ]; then
 	ROOTPW=$(awk -F: '$1 == "root" { print $2 }' /etc/shadow)

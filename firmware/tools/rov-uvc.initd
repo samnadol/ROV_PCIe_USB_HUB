@@ -1,0 +1,56 @@
+#!/sbin/openrc-run
+# Loads uvcvideo with the ROV bandwidth-cap patch (tools/uvc-bwcap) instead of
+# the stock driver, before rov-stream opens the cameras. Workaround until the
+# hub board has a USB controller per camera pair: the uPD720201 shares one
+# USB 2.0 periodic budget across its four ports, and UVC cameras reserve far
+# more of it than they use (exploreHD H.264: 1600 B/microframe for ~160).
+#
+# The module is built for one kernel release: rov-usb/kmod/<uname -r>/uvcvideo.ko.
+# If there is none for the running kernel, the stock driver stays (no cap).
+# Settings in /etc/conf.d/rov-uvc (bytes per 125 us microframe; 0 = as the
+# camera requests). They are live: restarting this service applies them to
+# the next stream start, without reloading the driver.
+#   UVC_BANDWIDTH_CAP_H264=800   exploreHD H.264: full 30 fps at 800
+#   UVC_BANDWIDTH_CAP=0          all other formats (MJPEG, YUYV)
+name="rov-uvc"
+description="uvcvideo with the ROV bandwidth-cap patch"
+: ${ROV_USB_DIR:=/media/mmcblk0p1/rov-usb}
+: ${UVC_BANDWIDTH_CAP_H264:=800}
+: ${UVC_BANDWIDTH_CAP:=0}
+
+depend() {
+	need localmount
+	after modules hwdrivers mdev
+	before rov-stream
+}
+
+set_params() {
+	echo "$UVC_BANDWIDTH_CAP" > /sys/module/uvcvideo/parameters/bandwidth_cap &&
+		echo "$UVC_BANDWIDTH_CAP_H264" > /sys/module/uvcvideo/parameters/bandwidth_cap_h264
+}
+
+start() {
+	local ko="$ROV_USB_DIR/kmod/$(uname -r)/uvcvideo.ko"
+	if [ -e /sys/module/uvcvideo/parameters/bandwidth_cap_h264 ]; then
+		ebegin "Setting uvcvideo bandwidth caps (H.264 $UVC_BANDWIDTH_CAP_H264, other $UVC_BANDWIDTH_CAP)"
+		set_params
+		eend $?
+		return
+	fi
+	if [ ! -f "$ko" ]; then
+		ewarn "No patched uvcvideo for kernel $(uname -r) in $ROV_USB_DIR/kmod: stock driver, no bandwidth cap"
+		return 0
+	fi
+	ebegin "Loading patched uvcvideo (H.264 cap $UVC_BANDWIDTH_CAP_H264, other $UVC_BANDWIDTH_CAP)"
+	modprobe -q uvcvideo    # stock driver: pulls in videodev, videobuf2, ...
+	if ! rmmod uvcvideo; then
+		eend 1 "stock uvcvideo is in use (stop rov-stream first)"
+		return 1
+	fi
+	if ! insmod "$ko" bandwidth_cap="$UVC_BANDWIDTH_CAP" bandwidth_cap_h264="$UVC_BANDWIDTH_CAP_H264"; then
+		modprobe -q uvcvideo
+		eend 1 "patched uvcvideo failed to load: back on the stock driver"
+		return 1
+	fi
+	eend 0
+}

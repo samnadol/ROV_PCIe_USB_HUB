@@ -39,6 +39,9 @@
 #   install-alpine.sh, upd-status.sh, rov-check.py, rov-stream.py (+ .initd),
 #   rov-usb-watchdog.py (+ .initd), setup-data.sh, setup-rov.sh (runs all setup steps),
 #   rov-firstboot.sh (+ .initd)  unattended first boot from rov.conf
+#   bigclock.py                  large date/time clock for the terminal (bigclock)
+#   rov-uvc.initd                loads kmod/<kernel>/uvcvideo.ko (bandwidth-cap
+#                                patch, built by build-sdcard-image.sh)
 #   authorized_keys              only if SSH_KEYS was given
 #   sshd_config.d/*.conf         sshd settings install-alpine.sh copies to
 #                                /etc/ssh/sshd_config.d (SSH_ROOT_PASSWORD)
@@ -133,7 +136,8 @@ cp "$HERE/install-alpine.sh" "$HERE/upd-status.sh" "$HERE/rov-check.py" \
    "$HERE/rov-stream.py" "$HERE/rov-stream.initd" \
    "$HERE/rov-usb-watchdog.py" "$HERE/rov-usb-watchdog.initd" \
    "$HERE/setup-data.sh" "$HERE/setup-rov.sh" \
-   "$HERE/rov-firstboot.sh" "$HERE/rov-firstboot.initd" "$OUT/"
+   "$HERE/rov-firstboot.sh" "$HERE/rov-firstboot.initd" "$HERE/rov-uvc.initd" \
+   "$HERE/bigclock.py" "$OUT/"
 [ -z "$SSH_KEYS" ] || cp "$SSH_KEYS" "$OUT/authorized_keys"
 if [ "$SSH_ROOT_PASSWORD" = 1 ]; then
 	mkdir -p "$OUT/sshd_config.d"
