@@ -148,7 +148,7 @@ sh /media/mmcblk0p1/rov-usb/setup-rov.sh
 
 | Step | Does | Section |
 |---|---|---|
-| `packages` | `install-alpine.sh`: offline packages, SSH server, controller watchdog | below |
+| `packages` | `install-alpine.sh`: offline packages, SSH server, controller watchdog, time sync (`ntpd`) | below |
 | `password` | Root password (asked by default only if none is set) | below |
 | `hostname` | Hostname sent with DHCP requests | [§3](#3-network-dhcp) |
 | `network` | eth0 DHCP or static; defaults to the current setting; applied last | [§3](#3-network-dhcp) |
@@ -728,7 +728,7 @@ is cheap insurance.
 | `fio` | USB storage throughput through the hub, e.g. `fio --name=r --filename=/dev/sda --rw=read --bs=1M --size=2G --direct=1 --readonly` (read-only, safe) |
 | `htop`, `btop` | CPU load per process. `encode`-mode cameras use the CPU; passthrough ones barely do |
 | `stress-ng` | Heat and power load: `stress-ng --cpu 4 --timeout 30m --metrics-brief`. Run it alongside `rov-check --watch` to see whether the 5 V input sags or the Pi throttles under full load |
-| `bigclock` | A large, smooth clock (time, date, weekday and timezone) centred in the terminal, scaled to its size. `--utc`, `--no-date` (bigger), `--ascii`; Ctrl-C quits. Installed as `/usr/local/bin/bigclock` by `install-alpine.sh` (saved with `lbu`). The Pi's clock comes from the network, since it has no battery-backed RTC by default |
+| `bigclock` | A large, smooth clock (time, date, weekday and timezone) centred in the terminal, scaled to its size. `--utc`, `--no-date` (bigger), `--ascii`; Ctrl-C quits. Installed as `/usr/local/bin/bigclock` by `install-alpine.sh` (saved with `lbu`). The Pi's clock comes from the network, since it has no battery-backed RTC by default (`ntpd`, enabled by `install-alpine.sh`; one-off: `ntpd -q -n -p pool.ntp.org`) |
 
 ## 8. PCIe link stability (manual)
 

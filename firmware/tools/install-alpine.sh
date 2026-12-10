@@ -11,6 +11,7 @@
 # starts sshd (root login with keys from rov-usb/authorized_keys and, if the
 # kit was built with SSH_ROOT_PASSWORD=1, root's password), installs and
 # starts the rov-usb-watchdog service (recovers a crashed uPD720201),
+# enables time sync (ntpd, needs internet),
 # and loads the Renesas xHCI driver module.
 set -eu
 
@@ -59,6 +60,14 @@ if command -v sshd >/dev/null; then
 	fi
 	rc-update add sshd default >/dev/null
 	rc-service sshd restart   # (re)start so the settings above apply
+fi
+
+# Time sync: the Pi has no battery-backed clock, so it boots with the last
+# saved time and drifts. busybox ntpd (pool.ntp.org, /etc/conf.d/ntpd) keeps
+# it right whenever there is internet; offline it changes nothing.
+if [ -x /etc/init.d/ntpd ]; then
+	rc-update add ntpd default >/dev/null
+	rc-service ntpd start >/dev/null 2>&1 || true
 fi
 
 # Controller watchdog: PCI remove + rescan if the kernel declares the
@@ -112,6 +121,7 @@ echo "Installed: $PKGS"
 echo "Loader:    $HERE/bin/$(uname -m)/upd72020x-load"
 echo "Status:    sh $HERE/upd-status.sh"
 echo "Watchdog:  rov-usb-watchdog service (log /var/log/rov-usb-watchdog.log)"
+[ -x /etc/init.d/ntpd ] && echo "Time:      ntpd enabled (pool.ntp.org; needs internet)"
 [ -d "$HERE/kmod" ] && echo "uvcvideo:  rov-uvc service, bandwidth caps in /etc/conf.d/rov-uvc"
 NKEYS=$(grep -c . /root/.ssh/authorized_keys 2>/dev/null || true)
 if [ -f /etc/ssh/sshd_config.d/root-password.conf ]; then
