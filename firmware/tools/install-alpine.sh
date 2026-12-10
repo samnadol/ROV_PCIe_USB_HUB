@@ -11,7 +11,8 @@
 # starts sshd (root login with keys from rov-usb/authorized_keys and, if the
 # kit was built with SSH_ROOT_PASSWORD=1, root's password), installs and
 # starts the rov-usb-watchdog service (recovers a crashed uPD720201),
-# enables time sync (ntpd, needs internet),
+# enables time sync (ntpd, needs internet), brings up the Pi Shield's CAN
+# bus at boot (rov-can),
 # and loads the Renesas xHCI driver module.
 set -eu
 
@@ -105,6 +106,15 @@ CONF
 	fi
 fi
 
+# Pi Shield CAN bus: brings can0 up at 500 kbit/s at boot (rov-can). Without
+# the Shield there is no can0 and the service just says so.
+if [ -f "$HERE/rov-can.initd" ]; then
+	install -m 755 "$HERE/rov-can.initd" /etc/init.d/rov-can
+	lbu include /etc/init.d/rov-can
+	rc-update add rov-can default >/dev/null
+	rc-service rov-can restart || true
+fi
+
 modprobe xhci-pci-renesas 2>/dev/null || true
 
 # bigclock: large date and time in the middle of the terminal. /usr/local is
@@ -123,6 +133,7 @@ echo "Status:    sh $HERE/upd-status.sh"
 echo "Watchdog:  rov-usb-watchdog service (log /var/log/rov-usb-watchdog.log)"
 [ -x /etc/init.d/ntpd ] && echo "Time:      ntpd enabled (pool.ntp.org; needs internet)"
 [ -d "$HERE/kmod" ] && echo "uvcvideo:  rov-uvc service, bandwidth caps in /etc/conf.d/rov-uvc"
+[ -f /etc/init.d/rov-can ] && echo "CAN:       rov-can service brings can0 up at 500 kbit/s (Pi Shield)"
 NKEYS=$(grep -c . /root/.ssh/authorized_keys 2>/dev/null || true)
 if [ -f /etc/ssh/sshd_config.d/root-password.conf ]; then
 	ROOTPW=$(awk -F: '$1 == "root" { print $2 }' /etc/shadow)

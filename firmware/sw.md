@@ -55,10 +55,10 @@ What's on the boot partition:
 | `rov.conf` | First-boot settings: hostname, network, stream options, root password hash ([First boot](#first-boot)) |
 | `rov.apkovl.tar.gz` | Starter config Alpine loads at boot: DHCP, SSH server, your SSH keys, and the one-shot `rov-firstboot` service. The first boot replaces it with the full saved config |
 | `rov-firstboot.log` | Appears after the first boot: what the setup did |
-| `usercfg.txt` | `dtparam=pciex1` under `[pi5]`, which enables the PCIe FFC connector |
+| `usercfg.txt` | Under `[pi5]`: `dtparam=pciex1` (enables the PCIe FFC connector) and `usb_max_current_enable=1` (the Pi is powered through the GPIO header, so without it the firmware limits the USB ports to 600 mA). Under `[all]`: `spi1-1cs` + `mcp251xfd` overlays for the Pi Shield's MCP2518FD CAN controller (SPI1, INT on GPIO25, 40 MHz oscillator); without the Shield the driver just fails to probe |
 | `cmdline.txt` | Stock line plus `pcie_aspm=off` (PCIe low-power states off; see [§7](#controller-watchdog)). Like `config.txt`, Alpine boot-file upgrades replace it, so re-add it after one |
 | `rov-usb/` | Firmware + loader ([fw.md](fw.md#the-offline-kit-rov-usb)), plus: |
-| `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng`, full `dmesg` (`-w` to follow, `-T` for wall-clock times; busybox's has neither), `curl` |
+| `rov-usb/apks/aarch64/` | Signed offline repo: `pciutils`, `usbutils`, `hwdata`, `v4l-utils`, GStreamer (base/good/bad/ugly, RTSP server, Python bindings), go2rtc, `cyme`, `vcgencmd`, `iperf3`, `fio`, `htop`, `btop`, `stress-ng`, full `dmesg` (`-w` to follow, `-T` for wall-clock times; busybox's has neither), `curl`, full `ip` (`iproute2`; busybox's can't set a CAN bitrate), `can-utils`, `pinctrl` |
 | `rov-usb/rov-firstboot.sh` (+ `.initd`) | The unattended first-boot setup ([First boot](#first-boot)) |
 | `rov-usb/install-alpine.sh` | Installs everything in `packages.txt` from the card, with no network, and enables the SSH server and the controller watchdog |
 | `rov-usb/rov-usb-watchdog.py` (+ `.initd`) | Recovers the uPD720201 automatically if Linux declares it dead ([§7](#controller-watchdog)) |
@@ -67,6 +67,7 @@ What's on the boot partition:
 | `rov-usb/rov-stream.py` (+ `.initd`) | Camera server: RTSP + web browser ([§6](#6-low-latency-camera-stream)) |
 | `rov-usb/rov-check.py` | Health check, live monitor and status page ([§7](#7-health-check-and-monitoring)) |
 | `rov-usb/kmod/<kernel>/uvcvideo.ko` (+ `rov-uvc.initd`) | Camera driver with the USB bandwidth cap, built for the image's kernel ([§5](#usb-bandwidth-cap-until-the-board-respin)) |
+| `rov-usb/rov-can.initd` | Brings the Pi Shield's CAN bus (`can0`) up at boot: 500 kbit/s, `restart-ms 100` (same as `x19_can.py setup`). Settings `CAN_BITRATE`, `CAN_RESTART_MS`, `CAN_IFACE` in `/etc/conf.d/rov-can`. Without the Shield it just warns |
 | `rov-usb/setup-data.sh` | Creates/mounts the ext4 data partition ([§4](#4-data-partition)) |
 | `rov-usb/upd-status.sh` | Hub controller status ([fw.md](fw.md)) |
 
@@ -728,6 +729,8 @@ is cheap insurance.
 | `fio` | USB storage throughput through the hub, e.g. `fio --name=r --filename=/dev/sda --rw=read --bs=1M --size=2G --direct=1 --readonly` (read-only, safe) |
 | `htop`, `btop` | CPU load per process. `encode`-mode cameras use the CPU; passthrough ones barely do |
 | `stress-ng` | Heat and power load: `stress-ng --cpu 4 --timeout 30m --metrics-brief`. Run it alongside `rov-check --watch` to see whether the 5 V input sags or the Pi throttles under full load |
+| `candump`, `cansend` | Pi Shield CAN bus (`can-utils`). `can0` comes up at boot (`rov-can`; `rc-service rov-can restart` to redo it). Watch the bus: `candump -t a can0`; state and error counters: `ip -details -s link show can0`. No `can0` at all: `dmesg \| grep mcp251xfd` |
+| `pinctrl` | Read or set GPIO pins, e.g. `pinctrl get 18-21,25` (the Shield's SPI1 and CAN interrupt pins). `x19_can.py monitor` uses it to blink the Shield's LED |
 | `bigclock` | A large, smooth clock (time, date, weekday and timezone) centred in the terminal, scaled to its size. `--utc`, `--no-date` (bigger), `--ascii`; Ctrl-C quits. Installed as `/usr/local/bin/bigclock` by `install-alpine.sh` (saved with `lbu`). The Pi's clock comes from the network, since it has no battery-backed RTC by default (`ntpd`, enabled by `install-alpine.sh`; one-off: `ntpd -q -n -p pool.ntp.org`) |
 
 ## 8. PCIe link stability (manual)

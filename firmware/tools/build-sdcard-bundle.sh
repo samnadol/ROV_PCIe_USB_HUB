@@ -42,6 +42,7 @@
 #   bigclock.py                  large date/time clock for the terminal (bigclock)
 #   rov-uvc.initd                loads kmod/<kernel>/uvcvideo.ko (bandwidth-cap
 #                                patch, built by build-sdcard-image.sh)
+#   rov-can.initd                brings up can0 (Pi Shield CAN) at 500 kbit/s
 #   authorized_keys              only if SSH_KEYS was given
 #   sshd_config.d/*.conf         sshd settings install-alpine.sh copies to
 #                                /etc/ssh/sshd_config.d (SSH_ROOT_PASSWORD)
@@ -62,7 +63,8 @@ LOADER_REV=08c72d3   # "Add undocumented MX25L3233F" (SST25VF512A already in tab
 PKGS=${PKGS:-"pciutils usbutils hwdata-pci hwdata-usb v4l-utils
 	gstreamer-tools gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly
 	gst-rtsp-server python3 py3-gobject3 py3-gst go2rtc
-	cyme raspberrypi-utils-vcgencmd iperf3 fio htop btop stress-ng openssh dmesg curl"}
+	cyme raspberrypi-utils-vcgencmd iperf3 fio htop btop stress-ng openssh dmesg curl
+	iproute2 can-utils raspberrypi-utils-pinctrl"}
 PKGS=$(echo $PKGS)   # flatten newlines
 
 ALPINE=3.24
@@ -137,6 +139,7 @@ cp "$HERE/install-alpine.sh" "$HERE/upd-status.sh" "$HERE/rov-check.py" \
    "$HERE/rov-usb-watchdog.py" "$HERE/rov-usb-watchdog.initd" \
    "$HERE/setup-data.sh" "$HERE/setup-rov.sh" \
    "$HERE/rov-firstboot.sh" "$HERE/rov-firstboot.initd" "$HERE/rov-uvc.initd" \
+   "$HERE/rov-can.initd" \
    "$HERE/bigclock.py" "$OUT/"
 [ -z "$SSH_KEYS" ] || cp "$SSH_KEYS" "$OUT/authorized_keys"
 if [ "$SSH_ROOT_PASSWORD" = 1 ]; then

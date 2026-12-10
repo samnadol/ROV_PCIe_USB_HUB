@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build a flashable SD-card image: stock Alpine for Raspberry Pi (aarch64)
-# + the offline rov-usb kit + usercfg.txt (Pi 5 PCIe on) + pcie_aspm=off in
+# + the offline rov-usb kit + usercfg.txt (Pi 5 PCIe on, USB current, CAN) + pcie_aspm=off in
 # cmdline.txt, on a 2 GB FAT32
 # boot partition. Flash it with Raspberry Pi Imager ("Use custom") or
 # balenaEtcher; the rest of the card is left free for setup-data.sh.
@@ -80,7 +80,16 @@ cat > "$STAGE/usercfg.txt" <<'EOF'
 # (config.txt is overwritten on Alpine upgrades; usercfg.txt is not.)
 [pi5]
 dtparam=pciex1
+# Powered through the GPIO header 5 V pins, not USB-C: without this the
+# firmware limits the USB ports to 600 mA.
+usb_max_current_enable=1
 [all]
+# Pi Shield MCP2518FD CAN controller on SPI1 (CE0 GPIO18, MISO 19, MOSI 20,
+# SCLK 21), INT on GPIO25, 40 MHz oscillator. spi1-1cs sets up the SPI1 pins
+# and chip select; mcp251xfd then replaces its spidev with the CAN chip.
+# Without the Shield the driver just fails to probe (no can0).
+dtoverlay=spi1-1cs
+dtoverlay=mcp251xfd,spi1-0,oscillator=40000000,interrupt=25
 EOF
 # PCIe ASPM off: guards against the known Pi 5 + uPD720201 hang on
 # low-power (L1/CLKREQ#) transitions. cmdline.txt is a single line, and

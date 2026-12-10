@@ -1,0 +1,48 @@
+#!/sbin/openrc-run
+# Brings up the Pi Shield's CAN bus (MCP2518FD on SPI1, can0) at boot, with
+# the same settings as x19_can.py setup: 500 kbit/s, and restart-ms 100 so the
+# controller recovers by itself 100 ms after a bus-off.
+#
+# The chip comes from the mcp251xfd overlay in usercfg.txt. Without the Shield
+# there is no can0: the service just says so and succeeds.
+# Settings in /etc/conf.d/rov-can (all optional):
+#   CAN_IFACE=can0
+#   CAN_BITRATE=500000
+#   CAN_RESTART_MS=100
+name="rov-can"
+description="Pi Shield CAN bus (can0, 500 kbit/s)"
+: ${CAN_IFACE:=can0}
+: ${CAN_BITRATE:=500000}
+: ${CAN_RESTART_MS:=100}
+
+depend() {
+	after modules hwdrivers mdev
+}
+
+start() {
+	# The driver probes the chip during boot; give it a few seconds to appear.
+	local i=0
+	while [ ! -e "/sys/class/net/$CAN_IFACE" ] && [ $i -lt 10 ]; do
+		sleep 1; i=$((i + 1))
+	done
+	if [ ! -e "/sys/class/net/$CAN_IFACE" ]; then
+		ewarn "No $CAN_IFACE (Pi Shield not fitted, or see: dmesg | grep mcp251xfd)"
+		return 0
+	fi
+	# BusyBox's ip can't configure CAN; the iproute2 package's can.
+	if ! ip -V 2>/dev/null | grep -q iproute2; then
+		eerror "$CAN_IFACE: needs iproute2's ip (apk add iproute2)"
+		return 1
+	fi
+	ebegin "Bringing up $CAN_IFACE at $CAN_BITRATE bit/s"
+	ip link set "$CAN_IFACE" down 2>/dev/null
+	ip link set "$CAN_IFACE" up type can bitrate "$CAN_BITRATE" restart-ms "$CAN_RESTART_MS"
+	eend $?
+}
+
+stop() {
+	[ -e "/sys/class/net/$CAN_IFACE" ] || return 0
+	ebegin "Taking down $CAN_IFACE"
+	ip link set "$CAN_IFACE" down
+	eend $?
+}

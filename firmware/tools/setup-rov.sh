@@ -253,7 +253,7 @@ step_uvcquirk() {
 # Idempotent; also fixes cards set up with older scripts.
 persist_paths() {
 	# our OpenRC scripts: lbu saves only symlinks in /etc/init.d ("@etc/init.d")
-	for f in /etc/init.d/rov-stream /etc/init.d/rov-usb-watchdog /etc/init.d/rov-uvc; do
+	for f in /etc/init.d/rov-stream /etc/init.d/rov-usb-watchdog /etc/init.d/rov-uvc /etc/init.d/rov-can; do
 		[ -f "$f" ] && [ ! -L "$f" ] && lbu include "$f"
 	done
 	[ -s /usr/lib/udev/hwdb.bin ] && lbu include /usr/lib/udev/hwdb.bin
