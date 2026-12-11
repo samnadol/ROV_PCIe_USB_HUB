@@ -4006,16 +4006,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Receptacle: 0436500227\nPlug:       0436450200\nPins:       0430300001\n\nOTS Cables: MM 214752, MW 214753, FF 21475, FW 21475"
-		(exclude_from_sim no)
-		(at 160.528 119.888 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "ea9d336a-a9cf-46d7-b669-114a834d484c")
-	)
 	(junction
 		(at 118.11 114.3)
 		(diameter 0)
