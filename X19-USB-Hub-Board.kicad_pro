@@ -81,20 +81,7 @@
           "width": 0.19
         }
       ],
-      "drc_exclusions": [
-        [
-          "silk_edge_clearance|55049200|69700800|c73c2640-125e-4144-b670-3efba1ea3852|3e40fe90-4e3d-4247-a763-0590f5b74e53",
-          ""
-        ],
-        [
-          "silk_edge_clearance|55049200|83200800|c73c2640-125e-4144-b670-3efba1ea3852|0b866225-0439-48fc-8827-25f6ee9f3f92",
-          ""
-        ],
-        [
-          "silk_edge_clearance|55049200|83200800|c73c2640-125e-4144-b670-3efba1ea3852|3d0f7629-f7d0-4e19-b9b8-5bd499169a45",
-          ""
-        ]
-      ],
+      "drc_exclusions": [],
       "meta": {
         "version": 2
       },
@@ -308,14 +295,6 @@
   },
   "erc": {
     "erc_exclusions": [
-      [
-        "multiple_net_names|1016000|647700|bf781325-354a-4e2f-8e0e-f570381c502f|7aa2318c-ca91-44e8-83c0-89b3cc2db3d0|/95e7ccb6-701a-4570-b93f-f5431fbf25de/84da39c9-f9af-4929-95b4-a4131cfa0797|/95e7ccb6-701a-4570-b93f-f5431fbf25de/84da39c9-f9af-4929-95b4-a4131cfa0797|/95e7ccb6-701a-4570-b93f-f5431fbf25de/84da39c9-f9af-4929-95b4-a4131cfa0797",
-        ""
-      ],
-      [
-        "multiple_net_names|1016000|673100|54ace0ec-8a01-4236-be24-38f330c95b36|ae8ed63f-9447-4c7b-97c9-471b8cbee5c4|/95e7ccb6-701a-4570-b93f-f5431fbf25de/84da39c9-f9af-4929-95b4-a4131cfa0797|/95e7ccb6-701a-4570-b93f-f5431fbf25de/84da39c9-f9af-4929-95b4-a4131cfa0797|/95e7ccb6-701a-4570-b93f-f5431fbf25de/84da39c9-f9af-4929-95b4-a4131cfa0797",
-        ""
-      ],
       [
         "multiple_net_names|2679700|1409700|f20cd5b6-076b-4733-9e79-841cb63c1790|fd1fd4a0-d47c-4917-a813-910f75a69211|/95e7ccb6-701a-4570-b93f-f5431fbf25de|/95e7ccb6-701a-4570-b93f-f5431fbf25de|/95e7ccb6-701a-4570-b93f-f5431fbf25de",
         ""
@@ -642,15 +621,15 @@
     "netclass_patterns": [
       {
         "netclass": "diff90_tight",
-        "pattern": "*PCIE_TX*"
+        "pattern": "*PE_*_TX*"
       },
       {
         "netclass": "diff90_tight",
-        "pattern": "*PCIE_RX*"
+        "pattern": "*PE_*_RX*"
       },
       {
         "netclass": "diff90_tight",
-        "pattern": "*PCIE_CLK_*"
+        "pattern": "*PE_*_CLK*"
       },
       {
         "netclass": "diff90_tight",
@@ -888,7 +867,7 @@
         "uuid": "95e7ccb6-701a-4570-b93f-f5431fbf25de"
       }
     ],
-    "used_designators": "L1-2,U1-23,FB1-9,C1-83,Q1,Y1-6,D1-8,#PWR1-106,H1-4,R1-52,#FLG1-10,J1-13,NT1-5,TP1-10",
+    "used_designators": "L1-2,Q1,FB1-9,U1-23,C1-83,Y1-6,D1-8,#PWR1-106,H1-4,R1-52,#FLG1-10,J1-13,NT1-5,TP1-10",
     "variants": [
       {
         "name": "pcie_switch"
@@ -901,24 +880,24 @@
       "Root"
     ],
     [
-      "84da39c9-f9af-4929-95b4-a4131cfa0797",
-      "HostController"
+      "abc0d340-4e73-44e7-a7b5-23da2126a35e",
+      "PCIe_Switch"
     ],
     [
-      "8df78385-7746-4c07-88f4-6098a20cd10e",
-      "Hub1"
+      "39d17552-5716-4899-a13f-d32f0fb01e70",
+      "USB_Controller_1"
     ],
     [
-      "9bf9bcfa-154f-41b0-a958-9947ece707b1",
-      "Hub2"
+      "17ce4ae9-15c8-482f-947a-9b11f6303d32",
+      "USB_Controller_2"
     ],
     [
-      "86dea87d-3a90-48c5-9af8-d4b53f343864",
-      "Hub3"
+      "e125841a-d631-4d5c-8fd0-07593eeff6e6",
+      "USB_Controller_3"
     ],
     [
-      "5968cd2f-6643-449b-abda-591b3f0809fa",
-      "Hub4"
+      "0341698b-29f7-4df9-b9ca-0df6eab0403d",
+      "USB_Controller_4"
     ],
     [
       "42000762-0d3e-4a2e-8bb0-02360d8a7156",
