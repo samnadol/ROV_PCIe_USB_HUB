@@ -315,6 +315,284 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "X19-USB-Hub-Board:+1.05V"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+1.05V"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+1.05V\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+1.05V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+1.05V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "X19-USB-Hub-Board:+1.2V"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+1.2V"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+1.2V\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+1.2V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+1.2V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "X19-USB-Hub-Board:TPSM82822SILR"
 			(pin_names
 				(offset 0.254)
@@ -918,284 +1196,6 @@
 			(symbol "GND_1_1"
 				(pin power_in line
 					(at 0 0 270)
-					(length 0)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "X19-USB-Hub-Board:+1.05V"
-			(power global)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "#PWR"
-				(at 0 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "+1.05V"
-				(at 0 3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"+1.05V\""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "global power"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "+1.05V_0_1"
-				(polyline
-					(pts
-						(xy -0.762 1.27) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54) (xy 0.762 1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "+1.05V_1_1"
-				(pin power_in line
-					(at 0 0 90)
-					(length 0)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "X19-USB-Hub-Board:+1.2V"
-			(power global)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "#PWR"
-				(at 0 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "+1.2V"
-				(at 0 3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"+1.2V\""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "global power"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "+1.2V_0_1"
-				(polyline
-					(pts
-						(xy -0.762 1.27) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54) (xy 0.762 1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "+1.2V_1_1"
-				(pin power_in line
-					(at 0 0 90)
 					(length 0)
 					(name ""
 						(effects
@@ -2161,7 +2161,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0d82c2ca-96af-4d3f-b2cc-94c766bd6788")
-		(property "Reference" "#PWR0112"
+		(property "Reference" "#PWR0120"
 			(at 208.28 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -2221,7 +2221,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0112")
+					(reference "#PWR0120")
 					(unit 1)
 				)
 			)
@@ -2239,7 +2239,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "109df37d-88d4-4462-8ac4-808823624818")
-		(property "Reference" "C140"
+		(property "Reference" "C141"
 			(at 260.35 96.5262 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2303,7 +2303,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "C140")
+					(reference "C141")
 					(unit 1)
 				)
 			)
@@ -2320,7 +2320,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "21d17b9f-8b93-4730-82f0-123b68f2e33c")
-		(property "Reference" "#PWR0105"
+		(property "Reference" "#PWR0113"
 			(at 44.45 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -2380,7 +2380,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0105")
+					(reference "#PWR0113")
 					(unit 1)
 				)
 			)
@@ -2476,7 +2476,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "333ab851-3f6d-4e0a-a9a0-b818bb9035c7")
-		(property "Reference" "#PWR0114"
+		(property "Reference" "#PWR0122"
 			(at 246.38 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -2536,7 +2536,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0114")
+					(reference "#PWR0122")
 					(unit 1)
 				)
 			)
@@ -2554,7 +2554,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "39f78f16-415b-4c00-96af-4a6b27f8f627")
-		(property "Reference" "U16"
+		(property "Reference" "U17"
 			(at 224.79 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2633,7 +2633,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "U16")
+					(reference "U17")
 					(unit 1)
 				)
 			)
@@ -2650,7 +2650,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3b1a3a9b-cb61-4fa9-83a0-784335c2c03c")
-		(property "Reference" "#PWR0109"
+		(property "Reference" "#PWR0117"
 			(at 128.27 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -2710,7 +2710,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0109")
+					(reference "#PWR0117")
 					(unit 1)
 				)
 			)
@@ -2728,7 +2728,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "45c38872-68cb-4dc3-8318-1306d1ed3532")
-		(property "Reference" "U15"
+		(property "Reference" "U16"
 			(at 144.78 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2807,7 +2807,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "U15")
+					(reference "U16")
 					(unit 1)
 				)
 			)
@@ -2904,7 +2904,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "48a76e8f-2477-42fd-b5f2-e0532736e2ad")
-		(property "Reference" "#PWR0110"
+		(property "Reference" "#PWR0118"
 			(at 146.05 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -2964,7 +2964,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0110")
+					(reference "#PWR0118")
 					(unit 1)
 				)
 			)
@@ -2982,7 +2982,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4dd339c9-5741-4683-87d8-925abe010fba")
-		(property "Reference" "C137"
+		(property "Reference" "C138"
 			(at 125.73 96.5262 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3046,7 +3046,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "C137")
+					(reference "C138")
 					(unit 1)
 				)
 			)
@@ -3064,7 +3064,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "65dbf6b9-5247-44bc-8c09-566165ee0b6a")
-		(property "Reference" "C141"
+		(property "Reference" "C142"
 			(at 273.05 95.2562 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3128,7 +3128,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "C141")
+					(reference "C142")
 					(unit 1)
 				)
 			)
@@ -3145,7 +3145,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6692e6d1-c997-457f-9f9d-3b50d2383bcd")
-		(property "Reference" "#PWR0115"
+		(property "Reference" "#PWR0123"
 			(at 260.35 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -3205,7 +3205,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0115")
+					(reference "#PWR0123")
 					(unit 1)
 				)
 			)
@@ -3223,7 +3223,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "6cd631f2-4183-4237-9eb2-582e3a9fb13e")
-		(property "Reference" "C136"
+		(property "Reference" "C137"
 			(at 83.82 93.9862 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3287,7 +3287,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "C136")
+					(reference "C137")
 					(unit 1)
 				)
 			)
@@ -3305,7 +3305,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7242fea2-f7cd-44b2-b044-6b61b1530027")
-		(property "Reference" "U14"
+		(property "Reference" "U15"
 			(at 60.96 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3384,7 +3384,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "U14")
+					(reference "U15")
 					(unit 1)
 				)
 			)
@@ -3401,7 +3401,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "794a31b2-70b3-4ead-95b2-cdd632f333b0")
-		(property "Reference" "#PWR0111"
+		(property "Reference" "#PWR0119"
 			(at 161.29 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -3461,7 +3461,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0111")
+					(reference "#PWR0119")
 					(unit 1)
 				)
 			)
@@ -3479,7 +3479,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7972a85a-dd76-4329-928e-4c371f700ded")
-		(property "Reference" "#PWR0106"
+		(property "Reference" "#PWR0114"
 			(at 62.23 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -3539,7 +3539,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0106")
+					(reference "#PWR0114")
 					(unit 1)
 				)
 			)
@@ -3639,7 +3639,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "b989306b-ef1b-411d-b791-87e20ca63d5a")
-		(property "Reference" "C138"
+		(property "Reference" "C139"
 			(at 167.64 95.2562 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3703,7 +3703,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "C138")
+					(reference "C139")
 					(unit 1)
 				)
 			)
@@ -3721,7 +3721,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c8f84b37-61cd-4ee7-ba3d-fe82542bc031")
-		(property "Reference" "#PWR0113"
+		(property "Reference" "#PWR0121"
 			(at 226.06 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -3781,7 +3781,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0113")
+					(reference "#PWR0121")
 					(unit 1)
 				)
 			)
@@ -3799,7 +3799,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d744f028-6c20-4cb9-8dcf-0b4c86e89275")
-		(property "Reference" "C135"
+		(property "Reference" "C136"
 			(at 41.91 95.2562 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3863,7 +3863,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "C135")
+					(reference "C136")
 					(unit 1)
 				)
 			)
@@ -3880,7 +3880,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "dfdfeee6-cc2d-490d-a75a-90db6ca8f958")
-		(property "Reference" "#PWR0107"
+		(property "Reference" "#PWR0115"
 			(at 77.47 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -3940,7 +3940,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0107")
+					(reference "#PWR0115")
 					(unit 1)
 				)
 			)
@@ -3957,7 +3957,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f49bc18d-cbfb-4e82-81b4-57aaf3a2dada")
-		(property "Reference" "#PWR0108"
+		(property "Reference" "#PWR0116"
 			(at 96.52 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -4017,7 +4017,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "#PWR0108")
+					(reference "#PWR0116")
 					(unit 1)
 				)
 			)
@@ -4035,7 +4035,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f5c9c42a-5362-4166-bf75-ed53ef4cfbb0")
-		(property "Reference" "C139"
+		(property "Reference" "C140"
 			(at 205.74 96.5262 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4099,7 +4099,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/42000762-0d3e-4a2e-8bb0-02360d8a7156"
-					(reference "C139")
+					(reference "C140")
 					(unit 1)
 				)
 			)
