@@ -2302,22 +2302,10 @@
 		(uuid "e7b4096d-2e08-47c3-8cf3-2cf519397bb1")
 	)
 	(junction
-		(at 210.82 118.11)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ee9912cd-89fd-4d3c-8588-d8cba4794bca")
-	)
-	(junction
 		(at 246.38 106.68)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f0f459ab-a2b0-4f66-af27-8091f02124e2")
-	)
-	(junction
-		(at 203.2 106.68)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f32ed569-fb9c-4be3-9153-22470e92be13")
 	)
 	(junction
 		(at 210.82 78.74)
@@ -2407,7 +2395,7 @@
 	)
 	(wire
 		(pts
-			(xy 203.2 106.68) (xy 210.82 106.68)
+			(xy 198.12 106.68) (xy 210.82 106.68)
 		)
 		(stroke
 			(width 0)
@@ -3357,16 +3345,6 @@
 	)
 	(wire
 		(pts
-			(xy 203.2 118.11) (xy 210.82 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a0102bcc-5c96-42f8-8fcb-8d6a41d354bc")
-	)
-	(wire
-		(pts
 			(xy 67.31 106.68) (xy 67.31 105.41)
 		)
 		(stroke
@@ -3384,16 +3362,6 @@
 			(type default)
 		)
 		(uuid "a580cacc-208c-49c1-a6ad-e6da6eb63914")
-	)
-	(wire
-		(pts
-			(xy 203.2 106.68) (xy 203.2 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a6145e3b-d350-44cd-98de-cfe911e8f931")
 	)
 	(wire
 		(pts
@@ -3777,16 +3745,6 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 106.68) (xy 203.2 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cf8dd706-440f-4dd9-a939-298b9a9a7cc4")
-	)
-	(wire
-		(pts
 			(xy 142.24 81.28) (xy 163.83 81.28)
 		)
 		(stroke
@@ -3934,16 +3892,6 @@
 			(type default)
 		)
 		(uuid "e54a3cff-c9db-4505-af80-b5d879102ca8")
-	)
-	(wire
-		(pts
-			(xy 203.2 115.57) (xy 203.2 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e5f30e7a-6e1d-44f2-a02e-b208e06d5079")
 	)
 	(wire
 		(pts
@@ -5499,87 +5447,6 @@
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
 					(reference "C11")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C_Small")
-		(at 203.2 113.03 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "427b294c-82f1-45c8-b51d-b5308ff16a62")
-		(property "Reference" "C15"
-			(at 201.93 108.204 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10u"
-			(at 204.724 108.204 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 203.2 113.03 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 203.2 113.03 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 203.2 113.03 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "566e6717-5815-4f9e-84d5-525c8de03e2f")
-		)
-		(pin "1"
-			(uuid "a8b1973e-9c94-4d29-b53b-5f37e00abb11")
-		)
-		(instances
-			(project "X19-USB-Hub-Board"
-				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C15")
 					(unit 1)
 				)
 			)

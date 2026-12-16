@@ -1567,6 +1567,194 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:D"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Device" "D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_0_1"
+				(polyline
+					(pts
+						(xy -1.27 1.27) (xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:LED_Small"
 			(pin_numbers
 				(hide yes)
@@ -1907,160 +2095,6 @@
 					(at 0 -2.54 90)
 					(length 1.016)
 					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Diode:SMAJ5.0A"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "D"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SMAJ5.0A"
-				(at 0 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Diode_SMD:D_SMA"
-				(at 0 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=75e32973-b177-4ee3-a0ff-cedaf1abdb93&filename=smaj-datasheet"
-				(at -1.27 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "400W unidirectional Transient Voltage Suppressor, 5.0Vr, SMA(DO-214AC)"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "unidirectional diode TVS voltage suppressor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "D*SMA*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SMAJ5.0A_0_1"
-				(polyline
-					(pts
-						(xy -0.762 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SMAJ5.0A_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "A1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4119,6 +4153,12 @@
 		)
 	)
 	(junction
+		(at 71.12 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "02ee5194-5bb0-401d-81ea-4a9cdb56e48c")
+	)
+	(junction
 		(at 73.66 54.61)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -4141,12 +4181,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "3a96a45a-1195-4d72-8072-ff627db7ff37")
-	)
-	(junction
-		(at 71.12 115.57)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "3a9de030-f150-4a66-a521-2fd589cc2f32")
 	)
 	(junction
 		(at 44.45 58.42)
@@ -4203,12 +4237,6 @@
 		(uuid "67ad9a66-e4c2-4989-a88c-abfcd05e3df7")
 	)
 	(junction
-		(at 45.72 134.62)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6892b292-ed94-4042-925b-bba9e9350577")
-	)
-	(junction
 		(at 71.12 134.62)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -4251,16 +4279,22 @@
 		(uuid "a493373a-0f43-4f68-b455-00efa61e8749")
 	)
 	(junction
-		(at 118.11 30.48)
+		(at 50.8 134.62)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "cdf2e43c-7179-479b-bfb7-f4c962465417")
+		(uuid "b06e0778-df70-42ba-a5b8-d9def5b0b032")
 	)
 	(junction
 		(at 73.66 78.74)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "dead124f-c401-4124-a97b-0a03ac133a43")
+		(uuid "c5dd6ba5-2c75-4b54-b47b-b7993bae8d64")
+	)
+	(junction
+		(at 118.11 30.48)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cdf2e43c-7179-479b-bfb7-f4c962465417")
 	)
 	(junction
 		(at 44.45 95.25)
@@ -4660,7 +4694,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 115.57) (xy 71.12 115.57)
+			(xy 55.88 115.57) (xy 71.12 115.57)
 		)
 		(stroke
 			(width 0)
@@ -4670,7 +4704,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 123.19) (xy 45.72 125.73)
+			(xy 50.8 123.19) (xy 50.8 125.73)
 		)
 		(stroke
 			(width 0)
@@ -4720,7 +4754,7 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 115.57) (xy 40.64 115.57)
+			(xy 31.75 115.57) (xy 45.72 115.57)
 		)
 		(stroke
 			(width 0)
@@ -4820,7 +4854,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 134.62) (xy 45.72 130.81)
+			(xy 50.8 134.62) (xy 50.8 130.81)
 		)
 		(stroke
 			(width 0)
@@ -4890,17 +4924,7 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 78.74) (xy 73.66 78.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4b15681e-5673-4cf8-83b5-0de9b29ec825")
-	)
-	(wire
-		(pts
-			(xy 35.56 134.62) (xy 45.72 134.62)
+			(xy 35.56 134.62) (xy 50.8 134.62)
 		)
 		(stroke
 			(width 0)
@@ -5057,6 +5081,16 @@
 			(type default)
 		)
 		(uuid "699e3011-23bc-4a22-93c7-d3f9404aa8e7")
+	)
+	(wire
+		(pts
+			(xy 50.8 134.62) (xy 62.23 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6c17899a-bfb7-4daa-aad7-bb42778e026b")
 	)
 	(wire
 		(pts
@@ -5460,6 +5494,16 @@
 	)
 	(wire
 		(pts
+			(xy 38.1 78.74) (xy 73.66 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b677de89-e68e-497d-bdf2-e9ee0af04b14")
+	)
+	(wire
+		(pts
 			(xy 137.16 163.83) (xy 137.16 165.1)
 		)
 		(stroke
@@ -5567,16 +5611,6 @@
 			(type default)
 		)
 		(uuid "d03e6333-722e-4884-8afb-62c1732c47b1")
-	)
-	(wire
-		(pts
-			(xy 45.72 134.62) (xy 62.23 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d3987afd-699b-45d1-961d-9e7084783fe0")
 	)
 	(wire
 		(pts
@@ -5767,6 +5801,36 @@
 			(type default)
 		)
 		(uuid "fffd82be-3952-4669-848e-719d6b3af5a2")
+	)
+	(label "PE_PI_DETWAKE"
+		(at 45.72 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5d57c7fb-a1eb-4c37-a3d7-6cd89495c1e8")
+	)
+	(label "PE_PI_CLOCKREQ"
+		(at 45.72 81.28 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8250c3dc-9957-4dc2-98ee-72d2c47ee7ee")
+	)
+	(label "VBUS_RAW"
+		(at 33.02 115.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9066f89c-d6ec-4059-86f0-c9205d67944c")
 	)
 	(global_label "PE_PI_PWREN"
 		(shape input)
@@ -6499,99 +6563,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Diode:SMAJ5.0A")
-		(at 71.12 125.73 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "0f8af7fa-a1bf-487a-8cab-1d0a37366ab7")
-		(property "Reference" "D1"
-			(at 73.66 124.4599 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SMAJ5.0A"
-			(at 73.66 126.9999 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Diode_SMD:D_SMA"
-			(at 66.04 125.73 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=75e32973-b177-4ee3-a0ff-cedaf1abdb93&filename=smaj-datasheet"
-			(at 71.12 124.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "400W unidirectional Transient Voltage Suppressor, 5.0Vr, SMA(DO-214AC)"
-			(at 71.12 125.73 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Part Number" "SMAJ5.0A"
-			(at 71.12 125.73 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "03286335-8ab6-4a01-afc8-8f11d11790a2")
-		)
-		(pin "1"
-			(uuid "a5217fd4-8a0d-478c-8346-983950271c6e")
-		)
-		(instances
-			(project "X19-USB-Hub-Board"
-				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
-					(reference "D1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Mechanical:MountingHole_Pad")
 		(at 24.13 21.59 0)
 		(unit 1)
@@ -7039,7 +7010,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "33n"
+		(property "Value" "330n"
 			(at 110.49 37.338 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8255,7 +8226,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small_US")
-		(at 45.72 128.27 0)
+		(at 50.8 128.27 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8266,7 +8237,7 @@
 		(fields_autoplaced yes)
 		(uuid "6ec349fc-ef2b-4146-832f-204c9422a227")
 		(property "Reference" "R1"
-			(at 48.26 126.9999 0)
+			(at 53.34 126.9999 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8277,7 +8248,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 48.26 129.5399 0)
+			(at 53.34 129.5399 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8288,7 +8259,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 45.72 128.27 0)
+			(at 50.8 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8299,7 +8270,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 45.72 128.27 0)
+			(at 50.8 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8310,7 +8281,7 @@
 			)
 		)
 		(property "Description" "Resistor, small US symbol"
-			(at 45.72 128.27 0)
+			(at 50.8 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8321,7 +8292,7 @@
 			)
 		)
 		(property "Part Number" ""
-			(at 45.72 128.27 0)
+			(at 50.8 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8860,7 +8831,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:DMP3013SFV")
-		(at 45.72 118.11 90)
+		(at 50.8 118.11 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8871,7 +8842,7 @@
 		(fields_autoplaced yes)
 		(uuid "922feebf-456e-4b63-a49e-02c510e81b0b")
 		(property "Reference" "Q1"
-			(at 45.72 109.22 90)
+			(at 50.8 109.22 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8881,7 +8852,7 @@
 			)
 		)
 		(property "Value" "DMP3018SFV"
-			(at 45.72 111.76 90)
+			(at 50.8 111.76 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8891,7 +8862,7 @@
 			)
 		)
 		(property "Footprint" "Package_SON:Diodes_PowerDI3333-8"
-			(at 47.625 113.03 0)
+			(at 52.705 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8904,7 +8875,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMP3013SFV.pdf"
-			(at 49.53 113.03 0)
+			(at 54.61 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8916,7 +8887,7 @@
 			)
 		)
 		(property "Description" "-12A Id, -30V Vds, P-Channel Power MOSFET, 9.5mOhm Ron, 33.7nC Qg (typ), PowerDI3333-8"
-			(at 45.72 118.11 0)
+			(at 50.8 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8927,7 +8898,7 @@
 			)
 		)
 		(property "Part Number" ""
-			(at 45.72 118.11 90)
+			(at 50.8 118.11 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9621,6 +9592,121 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:D")
+		(at 71.12 125.73 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e83adab2-4de3-481d-9d3d-f90db39cfc6d")
+		(property "Reference" "D1"
+			(at 73.66 124.4599 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SMAJ5.0A"
+			(at 73.66 126.9999 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SMA"
+			(at 71.12 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Diode"
+			(at 71.12 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Device" "D"
+			(at 71.12 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 71.12 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Part Number" "SMAJ5.0A"
+			(at 71.12 125.73 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "0a1f9f72-ade0-4cbb-b594-0d2c0dd21e3e")
+		)
+		(pin "1"
+			(uuid "9dfe4b48-6134-4e67-9783-0582e4c8975e")
+		)
+		(instances
+			(project "X19-USB-Hub-Board"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de"
+					(reference "D1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:VBUS")
 		(at 82.55 113.03 0)
 		(mirror y)
@@ -9915,7 +10001,7 @@
 				(justify bottom)
 			)
 		)
-		(property "Part Number" "SFV16R-1STBE1HLF"
+		(property "Part Number" "SFV16R-2STBE1HLF"
 			(at 27.94 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -9937,7 +10023,7 @@
 				)
 			)
 		)
-		(property "MPN" "SFV16R-1STBE1HLF"
+		(property "MPN" "SFV16R-2STBE1HLF"
 			(at 27.94 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -10628,7 +10714,7 @@
 			)
 		)
 		(pin "PE_RXN" input
-			(at 237.49 123.19 180)
+			(at 237.49 120.65 180)
 			(uuid "5bc52715-a451-4706-8000-fcc340540a50")
 			(effects
 				(font
@@ -10638,7 +10724,7 @@
 			)
 		)
 		(pin "PE_RXP" input
-			(at 237.49 120.65 180)
+			(at 237.49 123.19 180)
 			(uuid "61c3853a-95bc-4901-9334-a44781d1ee46")
 			(effects
 				(font
@@ -10648,7 +10734,7 @@
 			)
 		)
 		(pin "PE_TXN" output
-			(at 237.49 128.27 180)
+			(at 237.49 125.73 180)
 			(uuid "16fa912f-d535-4977-8c20-bf5d2d7a7708")
 			(effects
 				(font
@@ -10658,7 +10744,7 @@
 			)
 		)
 		(pin "PE_TXP" output
-			(at 237.49 125.73 180)
+			(at 237.49 128.27 180)
 			(uuid "01939b7f-badb-46be-b612-9695ca8a2bc4")
 			(effects
 				(font
@@ -10744,7 +10830,7 @@
 			)
 		)
 		(pin "PE_RXN" input
-			(at 237.49 62.23 180)
+			(at 237.49 59.69 180)
 			(uuid "312c533d-ad27-4650-bfb0-4a56be77c804")
 			(effects
 				(font
@@ -10754,7 +10840,7 @@
 			)
 		)
 		(pin "PE_RXP" input
-			(at 237.49 59.69 180)
+			(at 237.49 62.23 180)
 			(uuid "93893962-fc56-47ed-9d01-b9373c336946")
 			(effects
 				(font
@@ -10764,7 +10850,7 @@
 			)
 		)
 		(pin "PE_TXN" output
-			(at 237.49 67.31 180)
+			(at 237.49 64.77 180)
 			(uuid "9c333bea-1f3f-4bc8-ab46-abf2018a6291")
 			(effects
 				(font
@@ -10774,7 +10860,7 @@
 			)
 		)
 		(pin "PE_TXP" output
-			(at 237.49 64.77 180)
+			(at 237.49 67.31 180)
 			(uuid "735deb1c-34b3-4bf6-8838-beae65262525")
 			(effects
 				(font
@@ -10860,7 +10946,7 @@
 			)
 		)
 		(pin "PE_RXN" input
-			(at 237.49 31.75 180)
+			(at 237.49 29.21 180)
 			(uuid "dc15f823-4bc8-4438-88d2-6e03988b54a4")
 			(effects
 				(font
@@ -10870,7 +10956,7 @@
 			)
 		)
 		(pin "PE_RXP" input
-			(at 237.49 29.21 180)
+			(at 237.49 31.75 180)
 			(uuid "2281f18e-5e17-440a-b0c0-2b1511d44d40")
 			(effects
 				(font
@@ -10880,7 +10966,7 @@
 			)
 		)
 		(pin "PE_TXN" output
-			(at 237.49 36.83 180)
+			(at 237.49 34.29 180)
 			(uuid "446aab7f-683e-4a7a-bbc7-1d1fed34e1c3")
 			(effects
 				(font
@@ -10890,7 +10976,7 @@
 			)
 		)
 		(pin "PE_TXP" output
-			(at 237.49 34.29 180)
+			(at 237.49 36.83 180)
 			(uuid "0ee19295-2afb-4790-ac34-f69c1c8b14a7")
 			(effects
 				(font
@@ -11262,7 +11348,7 @@
 			)
 		)
 		(pin "PE_D4_RXN" input
-			(at 214.63 125.73 0)
+			(at 214.63 128.27 0)
 			(uuid "bfad8225-366d-47dd-9ceb-032345164bc8")
 			(effects
 				(font
@@ -11272,7 +11358,7 @@
 			)
 		)
 		(pin "PE_D4_RXP" input
-			(at 214.63 128.27 0)
+			(at 214.63 125.73 0)
 			(uuid "6db46feb-3228-452e-a29a-05660ac7d867")
 			(effects
 				(font
@@ -11388,7 +11474,7 @@
 			)
 		)
 		(pin "PE_RXN" input
-			(at 237.49 92.71 180)
+			(at 237.49 90.17 180)
 			(uuid "fb620010-191d-426a-aaf9-c6d38a9f327d")
 			(effects
 				(font
@@ -11398,7 +11484,7 @@
 			)
 		)
 		(pin "PE_RXP" input
-			(at 237.49 90.17 180)
+			(at 237.49 92.71 180)
 			(uuid "a9fa1ee9-c974-4d91-8424-60bca6e1d5d0")
 			(effects
 				(font
@@ -11408,7 +11494,7 @@
 			)
 		)
 		(pin "PE_TXN" output
-			(at 237.49 97.79 180)
+			(at 237.49 95.25 180)
 			(uuid "9619dfa5-1b5c-4d24-8b7d-780fe019565a")
 			(effects
 				(font
@@ -11418,7 +11504,7 @@
 			)
 		)
 		(pin "PE_TXP" output
-			(at 237.49 95.25 180)
+			(at 237.49 97.79 180)
 			(uuid "04af7a14-5ee1-40f2-b8b9-2128a3acc576")
 			(effects
 				(font
