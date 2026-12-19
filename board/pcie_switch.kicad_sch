@@ -63,7 +63,7 @@
 				)
 			)
 			(property "Description" "Unpolarized capacitor, small symbol"
-				(at 0 0 0)
+				(at 0 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -113,7 +113,7 @@
 						(xy -1.524 -0.508) (xy 1.524 -0.508)
 					)
 					(stroke
-						(width 0.3302)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -2003,6 +2003,16 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "resonance damping"
+		(exclude_from_sim no)
+		(at 272.288 104.902 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "693ed66b-7a86-4b14-8c25-fab5eaa5f95f")
+	)
 	(text "4x 100n"
 		(exclude_from_sim no)
 		(at 243.332 92.71 0)
@@ -2212,6 +2222,12 @@
 		(uuid "91e1b0e2-ab22-444d-9164-203c95a44276")
 	)
 	(junction
+		(at 265.43 106.68)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "91f2be2c-0a7d-45e0-940e-bc082f41d4e8")
+	)
+	(junction
 		(at 210.82 90.17)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2352,6 +2368,16 @@
 			(type default)
 		)
 		(uuid "06f50904-8e70-4116-9ced-28c8f5d69eed")
+	)
+	(wire
+		(pts
+			(xy 265.43 106.68) (xy 271.78 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "07d3f187-bccd-4ddf-a45a-5e65f15ac5b5")
 	)
 	(wire
 		(pts
@@ -2935,6 +2961,16 @@
 	)
 	(wire
 		(pts
+			(xy 271.78 106.68) (xy 271.78 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6974a428-d619-4289-8a1e-a4528fade68f")
+	)
+	(wire
+		(pts
 			(xy 142.24 76.2) (xy 173.99 76.2)
 		)
 		(stroke
@@ -3042,6 +3078,16 @@
 			(type default)
 		)
 		(uuid "769d0064-9594-401c-96bd-abbe6deb3eec")
+	)
+	(wire
+		(pts
+			(xy 271.78 115.57) (xy 271.78 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78bcfeb0-cb8f-4d40-8e41-d4825085b3b4")
 	)
 	(wire
 		(pts
@@ -3402,6 +3448,16 @@
 			(type default)
 		)
 		(uuid "ab93ad84-15b4-4388-87f5-22b7a8d60280")
+	)
+	(wire
+		(pts
+			(xy 271.78 124.46) (xy 271.78 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ab9acf8a-1dae-4d43-8884-baeb7b3ca84c")
 	)
 	(wire
 		(pts
@@ -4540,7 +4596,7 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+1.2V\""
 			(at 198.12 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -4558,6 +4614,88 @@
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
 					(reference "#PWR022")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 271.78 113.03 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "02391fa9-7d44-4022-8cbd-d9966b358fc3")
+		(property "Reference" "C36"
+			(at 274.32 112.268 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "47u"
+			(at 274.32 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 271.78 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 271.78 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "20e57436-c598-4b56-a5ca-f52a4c3eb31e")
+		)
+		(pin "1"
+			(uuid "5c0989e3-8d67-42c7-919e-1ebeca5ef0dd")
+		)
+		(instances
+			(project "X19-USB-Hub-Board"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
+					(reference "C36")
 					(unit 1)
 				)
 			)
@@ -5146,7 +5284,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2b4ac69b-708f-4468-b05c-50cdb9bd4b91")
-		(property "Reference" "C7"
+		(property "Reference" "C8"
 			(at 164.084 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5208,7 +5346,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C7")
+					(reference "C8")
 					(unit 1)
 				)
 			)
@@ -5384,7 +5522,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3e87b133-f9fc-46fa-89ec-176c4b5daf31")
-		(property "Reference" "C11"
+		(property "Reference" "C12"
 			(at 164.084 101.6 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5446,7 +5584,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C11")
+					(reference "C12")
 					(unit 1)
 				)
 			)
@@ -5463,7 +5601,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "466826e7-2205-42e5-8e91-22c982814c16")
-		(property "Reference" "C9"
+		(property "Reference" "C10"
 			(at 164.084 82.55 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5525,7 +5663,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C9")
+					(reference "C10")
 					(unit 1)
 				)
 			)
@@ -5706,7 +5844,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5b171858-8952-4823-955e-15e60bfbbd49")
-		(property "Reference" "C10"
+		(property "Reference" "C11"
 			(at 164.084 99.06 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5768,7 +5906,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C10")
+					(reference "C11")
 					(unit 1)
 				)
 			)
@@ -5851,6 +5989,88 @@
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
 					(reference "C33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 271.78 121.92 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "6ef3574e-9e39-4cb2-ac95-8230f7741efe")
+		(property "Reference" "R18"
+			(at 274.32 120.6499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "R22"
+			(at 274.32 123.1899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 271.78 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 271.78 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bbe8b0c0-2404-4db9-9fb9-339f23d08f10")
+		)
+		(pin "2"
+			(uuid "222fdb5c-eab7-4c5a-82fd-33886a02b27f")
+		)
+		(instances
+			(project "X19-USB-Hub-Board"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
+					(reference "R18")
 					(unit 1)
 				)
 			)
@@ -6598,7 +6818,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8801761a-d0ab-429e-8dbc-e31df84c8d7a")
-		(property "Reference" "C5"
+		(property "Reference" "C6"
 			(at 53.594 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6660,7 +6880,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C5")
+					(reference "C6")
 					(unit 1)
 				)
 			)
@@ -6838,7 +7058,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "926f92f1-9270-47b7-abe6-7a77138e2808")
-		(property "Reference" "C4"
+		(property "Reference" "C5"
 			(at 53.594 62.23 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6900,7 +7120,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C4")
+					(reference "C5")
 					(unit 1)
 				)
 			)
@@ -6917,7 +7137,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "957b0bd9-3634-47b6-a28f-3606a10f7763")
-		(property "Reference" "C12"
+		(property "Reference" "C13"
 			(at 164.084 118.11 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6979,7 +7199,85 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C12")
+					(reference "C13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 271.78 127 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "990c5b0d-edf4-49a0-9b2f-eea06a9c3b4d")
+		(property "Reference" "#PWR025"
+			(at 271.78 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 275.59 128.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 271.78 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 271.78 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "07feebd9-f2d7-4931-9752-e4e9ea44a477")
+		)
+		(instances
+			(project "X19-USB-Hub-Board"
+				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
+					(reference "#PWR025")
 					(unit 1)
 				)
 			)
@@ -7157,7 +7455,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "aaaf3c80-771d-4bb4-8fc2-09a168ac4588")
-		(property "Reference" "C8"
+		(property "Reference" "C9"
 			(at 164.084 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7219,7 +7517,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C8")
+					(reference "C9")
 					(unit 1)
 				)
 			)
@@ -8504,7 +8802,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e17a62c2-c7e4-42a3-b98c-e8bc5db5dbc9")
-		(property "Reference" "C6"
+		(property "Reference" "C7"
 			(at 164.084 62.23 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8566,7 +8864,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C6")
+					(reference "C7")
 					(unit 1)
 				)
 			)
@@ -8627,7 +8925,7 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+		(property "Description" "Power symbol creates a global label with name \"+1.2V\""
 			(at 119.38 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -8661,7 +8959,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ee617a60-5006-4a75-9620-d460698493eb")
-		(property "Reference" "C14"
+		(property "Reference" "C15"
 			(at 201.93 80.264 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8725,7 +9023,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C14")
+					(reference "C15")
 					(unit 1)
 				)
 			)
@@ -8742,7 +9040,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f3f3af67-e142-4df6-a64f-4e91e19d3512")
-		(property "Reference" "C13"
+		(property "Reference" "C14"
 			(at 164.084 120.65 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8804,7 +9102,7 @@
 		(instances
 			(project "X19-USB-Hub-Board"
 				(path "/95e7ccb6-701a-4570-b93f-f5431fbf25de/abc0d340-4e73-44e7-a7b5-23da2126a35e"
-					(reference "C13")
+					(reference "C14")
 					(unit 1)
 				)
 			)
